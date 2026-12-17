@@ -1,0 +1,61 @@
+# Boletín diario del Investigador de Amenazas.
+# Se ejecuta una vez al día y guarda en el repositorio el boletín, los datos
+# y el historial de CVE reportados (para no repetirlos al día siguiente).
+name: Boletín diario de amenazas
+
+on:
+  schedule:
+    # Todos los días a las 11:00 UTC (ajuste la hora a su zona horaria)
+    - cron: "0 11 * * *"
+  # Permite lanzarlo a mano desde la pestaña Actions
+  workflow_dispatch:
+
+# Necesario para hacer commit del boletín y del historial
+permissions:
+  contents: write
+
+# Evita dos ejecuciones a la vez sobre el mismo historial
+concurrency:
+  group: boletin-diario
+  cancel-in-progress: false
+
+jobs:
+  boletin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Sin dependencias externas: solo biblioteca estándar
+      - name: Generar el boletín
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+          ABUSECH_AUTH_KEY: ${{ secrets.ABUSECH_AUTH_KEY }}
+        run: python main.py
+
+      - name: Publicar el boletín como artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: boletin-${{ github.run_number }}
+          path: reports/
+          retention-days: 30
+
+      - name: Guardar boletín e historial en el repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/ database/estado_procesados.json
+          if git diff --cached --quiet; then
+            echo "Sin cambios que guardar."
+          else
+            git commit -m "Boletín diario $(date -u +%F)"
+            git pull --rebase
+            git push
+          fi

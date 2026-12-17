@@ -1,0 +1,37 @@
+{
+  "organizacion": "Organizacion de ejemplo",
+  "activos": [
+    {
+      "id": "ACT-001",
+      "fabricante": "Fortinet",
+      "producto": "FortiOS",
+      "version": "POR_DEFINIR",
+      "categoria": "Firewall",
+      "criticidad": "CRITICA"
+    },
+    {
+      "id": "ACT-002",
+      "fabricante": "Microsoft",
+      "producto": "Exchange Server",
+      "version": "POR_DEFINIR",
+      "categoria": "Correo",
+      "criticidad": "ALTA"
+    },
+    {
+      "id": "ACT-003",
+      "fabricante": "VMware",
+      "producto": "vCenter Server",
+      "version": "POR_DEFINIR",
+      "categoria": "Virtualizacion",
+      "criticidad": "ALTA"
+    },
+    {
+      "id": "ACT-004",
+      "fabricante": "Microsoft",
+      "producto": "Windows Server",
+      "version": "POR_DEFINIR",
+      "categoria": "Sistema operativo",
+      "criticidad": "ALTA"
+    }
+  ]
+}
