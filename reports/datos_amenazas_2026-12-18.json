@@ -1,0 +1,181 @@
+{
+  "metadatos": {
+    "version_esquema": "1.0",
+    "fecha": "2026-12-18",
+    "generado": "2026-12-18T16:37:59",
+    "organizacion": "Organizacion de ejemplo",
+    "primera_ejecucion": false,
+    "simulacion": false,
+    "fuentes": [
+      "CISA KEV",
+      "NVD API 2.0"
+    ],
+    "avisos": []
+  },
+  "resumen": {
+    "total_catalogo_kev": 1853,
+    "nuevas_detectadas": 3,
+    "analizadas": 3,
+    "afectan_inventario": 0,
+    "vinculadas_ransomware": 0,
+    "fecha_limite_urgente": 3,
+    "cvss_critico": 1
+  },
+  "vulnerabilidades": [
+    {
+      "cve_id": "CVE-2026-151754",
+      "fabricante": "Barracuda Networks",
+      "producto": "Email Security Gateway (ESG)",
+      "nombre": "Barracuda Email Security Gateway OS Command Injection Vulnerability",
+      "prioridad_interna": "INFORMATIVA / EXTERNA",
+      "afecta_inventario": false,
+      "activos_afectados": [],
+      "uso_ransomware": false,
+      "ransomware": "No reportado",
+      "fecha_incorporacion_kev": "2026-12-17",
+      "fecha_limite": "2026-12-20",
+      "dias_restantes": 2,
+      "estado_fecha_limite": "Faltan 2 días",
+      "cvss": {
+        "version": "3.1",
+        "puntuacion": 9.8,
+        "severidad": "CRITICAL",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "descripcion_cisa": "Barracuda Email Security Gateway (ESG) contains an OS command injection vulnerability that allows an unauthenticated remote attacker with access to the web interface to execute arbitrary operating system commands. Successful exploitation may result in root-level access to the appliance.",
+      "descripcion_nvd": "Improper neutralization of special elements used in an OS command in a mail log-related web endpoint in Barracuda Email Security Gateway builds before 9.4.0.033 allows unauthenticated remote attackers to execute operating-system commands with the privileges of the web service via causing crafted mail metadata to appear in a log processed by this endpoint. Exploitation requires the crafted log entry to be accepted and processed.",
+      "idioma_descripcion_nvd": "en",
+      "accion_requerida": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "notas_cisa": "https://trust.barracuda.com/security/cve-2026-151754 ; BOD 26-04: https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk ; Forensics Triage Requirements: https://www.cisa.gov/news-events/directives/bod-26-04-implementation-guidance-prioritizing-security-updates-based-risk ; https://nvd.nist.gov/vuln/detail/CVE-2026-151754",
+      "referencias": [
+        {
+          "url": "https://trust.barracuda.com/security/cve-2026-151754",
+          "fuente": "mandiant-cve@google.com",
+          "etiquetas": [
+            "Vendor Advisory"
+          ]
+        },
+        {
+          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-151754",
+          "fuente": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+          "etiquetas": [
+            "US Government Resource"
+          ]
+        },
+        {
+          "url": "https://github.com/mandiant/Vulnerability-Disclosures/blob/master/2026/MNDT-2026-0059.md",
+          "fuente": "mandiant-cve@google.com",
+          "etiquetas": [
+            "Third Party Advisory"
+          ]
+        }
+      ],
+      "nvd_estado": "Analyzed",
+      "nvd_error": null
+    },
+    {
+      "cve_id": "CVE-2026-133146",
+      "fabricante": "Ping Identity",
+      "producto": "PingAM",
+      "nombre": "Ping Identity PingAM Incomplete List of Disallowed Inputs Vulnerability",
+      "prioridad_interna": "INFORMATIVA / EXTERNA",
+      "afecta_inventario": false,
+      "activos_afectados": [],
+      "uso_ransomware": false,
+      "ransomware": "No reportado",
+      "fecha_incorporacion_kev": "2026-12-17",
+      "fecha_limite": "2026-12-20",
+      "dias_restantes": 2,
+      "estado_fecha_limite": "Faltan 2 días",
+      "cvss": {
+        "version": "3.1",
+        "puntuacion": 8.1,
+        "severidad": "HIGH",
+        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "descripcion_cisa": "Ping Identity PingAM contains an incomplete list of disallowed inputs vulnerability that could allow an attacker to register a username matching a reserved identity and gain temporary, unintended elevated access. The issue affects default, unhardened self-hosted deployments when self-service registration is exposed in the top-level realm, including certain deployments using PingIDM or ForgeOps.",
+      "descripcion_nvd": "An improper validation vulnerability exists in default, unhardened self-hosted deployments of PingAM (including standalone PingAM with PingIDM and ForgeOps deployments) when self-service registration journeys are exposed in the top-level realm. Under these conditions, an attacker can register a username that collides with a reserved identity to gain temporary, unintended elevated access.",
+      "idioma_descripcion_nvd": "en",
+      "accion_requerida": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "notas_cisa": "https://support.pingidentity.com/s/article/SECADV202609-Privilege-Escalation-through-Self-Service-Registration-in-PingAM-and-ForgeOps-Platform-deployments ; https://product-downloads.pingidentity.com/browse/am/all/productId:am ; BOD 26-04: https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk ; Forensics Triage Requirements: https://www.cisa.gov/news-events/directives/bod-26-04-implementation-guidance-prioritizing-security-updates-based-risk ; https://nvd.nist.gov/vuln/detail/CVE-2026-133146",
+      "referencias": [
+        {
+          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-133146",
+          "fuente": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+          "etiquetas": [
+            "Third Party Advisory",
+            "US Government Resource"
+          ]
+        },
+        {
+          "url": "https://product-downloads.pingidentity.com/browse/am/all/productId:am",
+          "fuente": "responsible-disclosure@pingidentity.com",
+          "etiquetas": [
+            "Permissions Required"
+          ]
+        },
+        {
+          "url": "https://support.pingidentity.com/s/article/SECADV202609-Privilege-Escalation-through-Self-Service-Registration-in-PingAM-and-ForgeOps-Platform-deployments",
+          "fuente": "responsible-disclosure@pingidentity.com",
+          "etiquetas": [
+            "Permissions Required"
+          ]
+        }
+      ],
+      "nvd_estado": "Analyzed",
+      "nvd_error": null
+    },
+    {
+      "cve_id": "CVE-2026-154269",
+      "fabricante": "Drupal",
+      "producto": "Core",
+      "nombre": "Drupal Core Missing Authorization Vulnerability",
+      "prioridad_interna": "INFORMATIVA / EXTERNA",
+      "afecta_inventario": false,
+      "activos_afectados": [],
+      "uso_ransomware": false,
+      "ransomware": "No reportado",
+      "fecha_incorporacion_kev": "2026-12-17",
+      "fecha_limite": "2026-12-20",
+      "dias_restantes": 2,
+      "estado_fecha_limite": "Faltan 2 días",
+      "cvss": {
+        "version": "3.1",
+        "puntuacion": 5.3,
+        "severidad": "MEDIUM",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+      },
+      "descripcion_cisa": "Drupal Core contains a missing authorization vulnerability in the JSON:API component that does not sufficiently enforce access restrictions on certain data and values. An unauthenticated remote attacker could exploit this vulnerability to access and disclose information that should otherwise be restricted.",
+      "descripcion_nvd": "Incorrect Authorization vulnerability in Drupal Drupal core allows Forceful Browsing. This issue affects Drupal core versions: from 0.0.0 to 10.6.24, from 11.0.0 to 11.4.15, from 11.5.0 to 11.5.1, from 12.0.0 to 12.0.1.",
+      "idioma_descripcion_nvd": "en",
+      "accion_requerida": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "notas_cisa": "This vulnerability affects an open-source component, third-party library, protocol, or proprietary implementation that could be used by different products. For more information, please see: ; https://www.drupal.org/sa-core-2026-020 ; BOD 26-04: https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk ; Forensics Triage Requirements: https://www.cisa.gov/news-events/directives/bod-26-04-implementation-guidance-prioritizing-security-updates-based-risk ; https://nvd.nist.gov/vuln/detail/CVE-2026-154269",
+      "referencias": [
+        {
+          "url": "https://www.drupal.org/sa-core-2026-020",
+          "fuente": "mlhess@drupal.org",
+          "etiquetas": [
+            "Vendor Advisory"
+          ]
+        },
+        {
+          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-154269",
+          "fuente": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+          "etiquetas": [
+            "Third Party Advisory",
+            "US Government Resource"
+          ]
+        }
+      ],
+      "nvd_estado": "Analyzed",
+      "nvd_error": null
+    }
+  ],
+  "malware": {
+    "estado": "omitido",
+    "mensaje": "no se configuró la variable de entorno ABUSECH_AUTH_KEY",
+    "dias": 1,
+    "familias": []
+  },
+  "linea_base": null
+}
