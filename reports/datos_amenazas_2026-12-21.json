@@ -1,0 +1,32 @@
+{
+  "metadatos": {
+    "version_esquema": "1.0",
+    "fecha": "2026-12-21",
+    "generado": "2026-12-21T20:04:42",
+    "organizacion": "Organizacion de ejemplo",
+    "primera_ejecucion": false,
+    "simulacion": false,
+    "fuentes": [
+      "CISA KEV",
+      "NVD API 2.0"
+    ],
+    "avisos": []
+  },
+  "resumen": {
+    "total_catalogo_kev": 1861,
+    "nuevas_detectadas": 0,
+    "analizadas": 0,
+    "afectan_inventario": 0,
+    "vinculadas_ransomware": 0,
+    "fecha_limite_urgente": 0,
+    "cvss_critico": 0
+  },
+  "vulnerabilidades": [],
+  "malware": {
+    "estado": "omitido",
+    "mensaje": "no se configuró la variable de entorno ABUSECH_AUTH_KEY",
+    "dias": 1,
+    "familias": []
+  },
+  "linea_base": null
+}
