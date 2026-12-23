@@ -11,7 +11,7 @@ El boletín:
 5. Opcionalmente, añade las familias de **malware** más activas según **[abuse.ch ThreatFox](https://threatfox.abuse.ch/)**.
 6. Genera un boletín en Markdown y un archivo de datos en JSON.
 
-Solo usa la biblioteca estándar de Python: **no hay dependencias que instalar**.
+El flujo diario solo usa la biblioteca estándar de Python. El **dashboard** opcional necesita Streamlit.
 
 ## Requisitos
 
@@ -49,6 +49,58 @@ Opciones útiles:
 | `python3 main.py --help` | Muestra todas las opciones |
 
 Si no hay CVE nuevos ese día, el boletín se genera igualmente e indica que no hubo novedades.
+
+## Dashboard (interfaz gráfica)
+
+Interfaz web oscura, tipo centro de operaciones de seguridad (SOC), con estas secciones: panel principal, vulnerabilidades, inventario tecnológico, análisis de riesgos, ransomware, boletines diarios y exportaciones.
+
+```bash
+pip install -r requirements.txt   # instala Streamlit (solo la primera vez)
+streamlit run app.py
+```
+
+En GitHub Codespaces, abra el puerto **8501** cuando aparezca el aviso.
+
+- **Datos reales:** el dashboard muestra los resultados guardados en `reports/` y el inventario de `config/inventario.json`, sin modificarlo. Si todavía no hay datos, lo indica.
+- **Ejecutar análisis:** el botón del menú lateral lanza el flujo real de `main.py`. Por defecto está marcado el **modo simulación**, que no actualiza el historial.
+- **Fuentes de inteligencia:** en el panel principal, el botón **Comprobar conexión** de cada fuente hace una consulta real y mínima a CISA KEV, NVD o abuse.ch. abuse.ch solo se consulta si está definido `ABUSECH_AUTH_KEY`.
+- **Tema oscuro:** se configura en `.streamlit/config.toml`.
+
+## Dashboard web (GitHub Pages)
+
+La carpeta `docs/` contiene un dashboard estático: `index.html`, `styles.css` y `app.js`. No usa librerías ni recursos externos. Muestra:
+
+- **Tarjetas resumen:** total de vulnerabilidades, alertas que coinciden con el inventario, alertas con ransomware y activos vigilados.
+- **Tabla interactiva:**
+  - filtros por **severidad** y **tecnología afectada**, **búsqueda por CVE** y la opción "solo nuestro inventario";
+  - columnas ordenables;
+  - panel de detalle al pulsar una fila.
+- **Boletín diario** del análisis seleccionado, con su descarga en `.md`.
+- **Inventario** con el número de vulnerabilidades de cada activo.
+
+### Cómo obtiene los datos
+
+GitHub Pages solo publica `docs/`, así que la web no puede leer directamente `reports/` ni `config/inventario.json`. El comando `python3 -m modules.web` copia los **30 reportes más recientes** y el inventario a `docs/data/`, y crea el índice `docs/data/manifest.json`. La web siempre abre el más reciente y tiene un selector para ver los anteriores.
+
+`docs/data/` se genera automáticamente y está en `.gitignore`.
+
+### Verla en local
+
+```bash
+python3 -m modules.web                  # prepara docs/data/
+python3 -m http.server -d docs 8000     # abra http://localhost:8000
+```
+
+Abrir `index.html` con doble clic no funciona: el navegador no permite leer los datos desde `file://`.
+
+### Publicarla en GitHub Pages
+
+1. En GitHub, abra **Settings → Pages → Build and deployment → Source** y elija **GitHub Actions**.
+2. Lance el workflow a mano una vez: **Actions → Boletín diario de amenazas → Run workflow**.
+
+A partir de ahí, el trabajo `web` del workflow publica la web **después de cada boletín diario**, con el último reporte. También la republica, sin generar un boletín, cuando cambian `docs/`, `reports/` o el inventario en `main`. La URL aparece en el resumen de la ejecución y en *Settings → Pages*.
+
+> ⚠️ **Seguridad.** Un sitio de GitHub Pages es **público**, aunque el repositorio sea privado (salvo en GitHub Enterprise con *Pages* privadas). La web publica qué tecnologías usa la organización y qué vulnerabilidades sin corregir las afectan, lo que es información útil para un atacante. Con el inventario de ejemplo no hay problema. **Con un inventario real, no la publique en abierto**: úsela en local o en un alojamiento con control de acceso.
 
 ## Qué genera
 
@@ -131,6 +183,7 @@ El workflow [`.github/workflows/diario.yml`](.github/workflows/diario.yml) ejecu
 1. Genera el boletín y los datos.
 2. Los publica como *artifact* de la ejecución.
 3. Hace **commit** de `reports/` y `database/estado_procesados.json` en el repositorio, para recordar al día siguiente qué ya se reportó.
+4. Publica el dashboard web en GitHub Pages con el último reporte (ver "Dashboard web").
 
 ### Habilitar permisos de escritura
 
@@ -175,6 +228,9 @@ Los activos se definen en `config/inventario.json`:
 
 ```
 main.py                 Flujo diario completo
+app.py                  Dashboard Streamlit (streamlit run app.py)
+docs/                   Dashboard web estático para GitHub Pages
+modules/web.py          Publica los datos de la web en docs/data/
 config/inventario.json  Activos de la organización
 modules/cisa.py         Catálogo CISA KEV
 modules/nvd.py          API 2.0 de NVD (descripción, CVSS, referencias)

@@ -1,1 +1,3 @@
-# Sin dependencias externas: el proyecto solo usa la biblioteca estándar de Python 3.12+.
+# El flujo diario (main.py y modules/) solo usa la biblioteca estándar de Python 3.12+.
+# Streamlit solo es necesario para el dashboard (app.py).
+streamlit>=1.36

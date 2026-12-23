@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Solo se cargan recursos del propio sitio: sin scripts ni fuentes de terceros -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Investigador de Amenazas · Dashboard SOC</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 8 14v16c0 15 10 26 24 30 14-4 24-15 24-30V14z' fill='%2300d4ff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Cabecera: marca, organización, selector de análisis y estado -->
+  <header class="cabecera">
+    <div class="marca">
+      <svg class="marca-icono" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M32 4 8 14v16c0 15 10 26 24 30 14-4 24-15 24-30V14z"></path>
+        <path class="marca-check" d="m22 32 7 7 14-15"></path>
+      </svg>
+      <div>
+        <h1>INVESTIGADOR DE <span>AMENAZAS</span></h1>
+        <p id="organizacion" class="subtitulo">Centro de ciberinteligencia</p>
+      </div>
+    </div>
+    <div class="cabecera-controles">
+      <label class="control">
+        <span>Análisis</span>
+        <select id="selector-reporte" disabled>
+          <option>Cargando…</option>
+        </select>
+      </label>
+      <span id="estado-analisis" class="pastilla pastilla-gris">Cargando datos…</span>
+    </div>
+  </header>
+
+  <main class="contenido">
+    <!-- Mensaje cuando no hay datos o falla la carga -->
+    <section id="sin-datos" class="vacio" hidden></section>
+
+    <!-- 1. Tarjetas resumen -->
+    <section class="tarjetas" aria-label="Resumen">
+      <article class="tarjeta acento-cian">
+        <h2>Total de vulnerabilidades</h2>
+        <p class="valor" id="t-total">—</p>
+        <p class="detalle" id="t-total-detalle">Sin datos</p>
+      </article>
+      <article class="tarjeta acento-rojo">
+        <h2>Alertas críticas en inventario</h2>
+        <p class="valor" id="t-inventario">—</p>
+        <p class="detalle" id="t-inventario-detalle">Sin datos</p>
+      </article>
+      <article class="tarjeta acento-violeta">
+        <h2>Alertas con ransomware</h2>
+        <p class="valor" id="t-ransomware">—</p>
+        <p class="detalle" id="t-ransomware-detalle">Sin datos</p>
+      </article>
+      <article class="tarjeta acento-verde">
+        <h2>Activos vigilados</h2>
+        <p class="valor" id="t-activos">—</p>
+        <p class="detalle" id="t-activos-detalle">Sin datos</p>
+      </article>
+    </section>
+
+    <!-- Pestañas -->
+    <nav class="pestanas" role="tablist" aria-label="Secciones">
+      <button class="pestana activa" role="tab" aria-selected="true" data-panel="panel-vulnerabilidades">🛡️ Vulnerabilidades</button>
+      <button class="pestana" role="tab" aria-selected="false" data-panel="panel-boletin">📰 Boletín diario</button>
+      <button class="pestana" role="tab" aria-selected="false" data-panel="panel-inventario">🖥️ Inventario</button>
+    </nav>
+
+    <!-- 2. Tabla interactiva -->
+    <section id="panel-vulnerabilidades" class="panel" role="tabpanel">
+      <div class="filtros">
+        <label class="control control-busqueda">
+          <span>Buscar CVE</span>
+          <input id="f-texto" type="search" placeholder="Ej. CVE-2025-29927 o texto del nombre" autocomplete="off">
+        </label>
+        <label class="control">
+          <span>Severidad</span>
+          <select id="f-severidad">
+            <option value="todas">Todas</option>
+            <option value="CRITICAL">Crítica</option>
+            <option value="HIGH">Alta</option>
+            <option value="MEDIUM">Media</option>
+            <option value="LOW">Baja</option>
+            <option value="NONE">Sin CVSS</option>
+          </select>
+        </label>
+        <label class="control">
+          <span>Tecnología afectada</span>
+          <select id="f-tecnologia">
+            <option value="todas">Todas</option>
+          </select>
+        </label>
+        <label class="interruptor">
+          <input id="f-inventario" type="checkbox">
+          <span>Solo nuestro inventario</span>
+        </label>
+        <label class="interruptor" id="control-linea-base" hidden>
+          <input id="f-linea-base" type="checkbox">
+          <span id="f-linea-base-texto">Incluir línea base</span>
+        </label>
+      </div>
+      <p class="nota" id="conteo-tabla"></p>
+      <div class="tabla-contenedor">
+        <table class="tabla" id="tabla-vulnerabilidades">
+          <thead>
+            <tr>
+              <th data-orden="prioridad" class="ordenable">#</th>
+              <th data-orden="cve" class="ordenable">CVE</th>
+              <th data-orden="tecnologia" class="ordenable">Tecnología</th>
+              <th>Nombre</th>
+              <th data-orden="severidad" class="ordenable">Severidad</th>
+              <th data-orden="ransomware" class="ordenable">Ransomware</th>
+              <th data-orden="inventario" class="ordenable">Inventario</th>
+              <th data-orden="limite" class="ordenable">Fecha límite</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="nota">Pulse una fila para ver el detalle. El estado del plazo se calcula con la fecha de hoy.</p>
+    </section>
+
+    <!-- 3. Detalle del boletín diario -->
+    <section id="panel-boletin" class="panel" role="tabpanel" hidden>
+      <div class="boletin-barra">
+        <span id="boletin-nombre" class="nota"></span>
+        <a id="boletin-descarga" class="boton" download hidden>⬇ Descargar .md</a>
+      </div>
+      <article id="boletin" class="boletin"></article>
+    </section>
+
+    <!-- Inventario vigilado -->
+    <section id="panel-inventario" class="panel" role="tabpanel" hidden>
+      <div class="tabla-contenedor">
+        <table class="tabla" id="tabla-inventario">
+          <thead>
+            <tr>
+              <th>ID</th><th>Fabricante</th><th>Producto</th><th>Versión</th>
+              <th>Categoría</th><th>Criticidad</th><th>Vulnerabilidades</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="nota" id="nota-inventario"></p>
+    </section>
+  </main>
+
+  <!-- Panel lateral de detalle de una vulnerabilidad -->
+  <div id="fondo-detalle" class="fondo-detalle" hidden></div>
+  <aside id="detalle" class="detalle-lateral" aria-hidden="true" aria-labelledby="detalle-titulo">
+    <button id="cerrar-detalle" class="cerrar" aria-label="Cerrar detalle">✕</button>
+    <div id="detalle-contenido"></div>
+  </aside>
+
+  <footer class="pie">
+    <span id="pie-publicado">Fuentes: CISA KEV · NVD · abuse.ch ThreatFox (opcional)</span>
+    <span>Investigador de Amenazas · uso interno</span>
+  </footer>
+</body>
+</html>

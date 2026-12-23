@@ -1,3 +1,6 @@
 # Caché de Python
 __pycache__/
 *.pyc
+
+# Datos del dashboard web: los genera `python3 -m modules.web` (y el workflow en cada despliegue)
+docs/data/

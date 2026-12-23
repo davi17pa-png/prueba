@@ -1,6 +1,14 @@
-# Boletín diario del Investigador de Amenazas.
-# Se ejecuta una vez al día y guarda en el repositorio el boletín, los datos
-# y el historial de CVE reportados (para no repetirlos al día siguiente).
+# Boletín diario del Investigador de Amenazas y publicación del dashboard web.
+#
+# 1. "boletin": una vez al día (o a mano) genera el boletín y guarda en el
+#    repositorio el reporte y el historial de CVE (para no repetirlos mañana).
+# 2. "web": publica el dashboard de docs/ en GitHub Pages con los últimos
+#    reportes. Se ejecuta siempre después del boletín y también, sin generar
+#    boletín, cuando cambian la web, el inventario o los reportes.
+#
+# Requisitos en GitHub (Settings):
+#   - Actions → General → Workflow permissions: "Read and write permissions".
+#   - Pages → Build and deployment → Source: "GitHub Actions".
 name: Boletín diario de amenazas
 
 on:
@@ -9,18 +17,29 @@ on:
     - cron: "0 11 * * *"
   # Permite lanzarlo a mano desde la pestaña Actions
   workflow_dispatch:
+  # Republica la web (sin generar boletín) si cambian sus archivos o los datos
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "reports/**"
+      - "config/inventario.json"
+      - "modules/web.py"
 
-# Necesario para hacer commit del boletín y del historial
 permissions:
-  contents: write
+  contents: write   # commit del boletín y del historial
+  pages: write      # despliegue en GitHub Pages
+  id-token: write   # requerido por actions/deploy-pages
 
-# Evita dos ejecuciones a la vez sobre el mismo historial
+# Evita dos ejecuciones a la vez sobre el mismo historial y la misma web
 concurrency:
   group: boletin-diario
   cancel-in-progress: false
 
 jobs:
   boletin:
+    # En los push solo se republica la web
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -59,3 +78,40 @@ jobs:
             git pull --rebase
             git push
           fi
+
+  web:
+    needs: boletin
+    # Se ejecuta si el boletín terminó bien o si no tocaba (push)
+    if: always() && (needs.boletin.result == 'success' || needs.boletin.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+
+    steps:
+      # Se descarga la rama actualizada (incluye el boletín que se acaba de guardar)
+      - name: Descargar el repositorio (última versión)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Preparar los datos de la web (docs/data/)
+        run: python -m modules.web
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Empaquetar la web
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/
+
+      - name: Desplegar en GitHub Pages
+        id: despliegue
+        uses: actions/deploy-pages@v4
