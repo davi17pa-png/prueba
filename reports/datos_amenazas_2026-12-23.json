@@ -1,0 +1,122 @@
+{
+  "metadatos": {
+    "version_esquema": "1.0",
+    "fecha": "2026-12-23",
+    "generado": "2026-12-23T17:44:53",
+    "organizacion": "Organizacion de ejemplo",
+    "primera_ejecucion": false,
+    "simulacion": false,
+    "fuentes": [
+      "CISA KEV",
+      "NVD API 2.0"
+    ],
+    "avisos": []
+  },
+  "resumen": {
+    "total_catalogo_kev": 1863,
+    "nuevas_detectadas": 2,
+    "analizadas": 2,
+    "afectan_inventario": 0,
+    "vinculadas_ransomware": 0,
+    "fecha_limite_urgente": 2,
+    "cvss_critico": 1
+  },
+  "vulnerabilidades": [
+    {
+      "cve_id": "CVE-2026-138442",
+      "fabricante": "ServiceNow",
+      "producto": "ServiceNow AI Platform",
+      "nombre": "ServiceNow AI Platform Unsafe Reflection Vulnerability",
+      "prioridad_interna": "INFORMATIVA / EXTERNA",
+      "afecta_inventario": false,
+      "activos_afectados": [],
+      "uso_ransomware": false,
+      "ransomware": "No reportado",
+      "fecha_incorporacion_kev": "2026-12-22",
+      "fecha_limite": "2026-12-25",
+      "dias_restantes": 2,
+      "estado_fecha_limite": "Faltan 2 días",
+      "cvss": {
+        "version": "3.1",
+        "puntuacion": 10.0,
+        "severidad": "CRITICAL",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "descripcion_cisa": "ServiceNow AI Platform contains a use of externally-controlled input to select classes or code (“unsafe reflection”) vulnerability that allows an unauthenticated remote attacker to bypass script sandbox restrictions and execute arbitrary code on an affected instance.",
+      "descripcion_nvd": "ServiceNow has remediated a sandbox escape security issue that was identified in the ServiceNow AI Platform. This issue could enable an unauthenticated user to bypass script sandbox restrictions and execute arbitrary code on the affected instance. \n \nServiceNow deployed an update to hosted instances, and provided the update to our partners and self-hosted customers. ServiceNow detected limited exploitation of this vulnerability prior to remediation, and customers identified as affected were notified directly. We recommend customers promptly apply appropriate updates or upgrade to a patched release if they have not already done so.",
+      "idioma_descripcion_nvd": "en",
+      "accion_requerida": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "notas_cisa": "https://support.servicenow.com/kb?id=kb_article_view&sysparm_article=KB3241765 ; BOD 26-04: https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk ; Forensics Triage Requirements: https://www.cisa.gov/news-events/directives/bod-26-04-implementation-guidance-prioritizing-security-updates-based-risk ; https://nvd.nist.gov/vuln/detail/CVE-2026-138442",
+      "referencias": [
+        {
+          "url": "https://support.servicenow.com/kb?id=kb_article_view&sysparm_article=KB3241765",
+          "fuente": "psirt@servicenow.com",
+          "etiquetas": [
+            "Vendor Advisory"
+          ]
+        },
+        {
+          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-138442",
+          "fuente": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+          "etiquetas": [
+            "US Government Resource"
+          ]
+        }
+      ],
+      "nvd_estado": "Analyzed",
+      "nvd_error": null
+    },
+    {
+      "cve_id": "CVE-2026-145459",
+      "fabricante": "Apple",
+      "producto": "iOS and iPadOS",
+      "nombre": "Apple iOS and iPadOS SQL Injection Vulnerability",
+      "prioridad_interna": "INFORMATIVA / EXTERNA",
+      "afecta_inventario": false,
+      "activos_afectados": [],
+      "uso_ransomware": false,
+      "ransomware": "No reportado",
+      "fecha_incorporacion_kev": "2026-12-22",
+      "fecha_limite": "2026-12-25",
+      "dias_restantes": 2,
+      "estado_fecha_limite": "Faltan 2 días",
+      "cvss": {
+        "version": "3.1",
+        "puntuacion": 7.0,
+        "severidad": "HIGH",
+        "vector": "CVSS:3.1/AV:L/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H"
+      },
+      "descripcion_cisa": "Apple iOS and iPadOS contain a SQL injection vulnerability in MobileBackup in which processing a maliciously crafted SQLite database during backup may lead to arbitrary code execution.",
+      "descripcion_nvd": "The issue was addressed by restricting folders where SQLite databases are processed during backup. This issue is fixed in iOS 27.3.1 and iPadOS 27.3.1. Processing a maliciously crafted SQLite database may lead to arbitrary code execution. Apple is aware of a report that this issue may have been exploited in an extremely sophisticated attack against specific targeted individuals on versions of iOS before iOS 27.3.",
+      "idioma_descripcion_nvd": "en",
+      "accion_requerida": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "notas_cisa": "https://support.apple.com/en-us/150281 ; BOD 26-04: https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk ; Forensics Triage Requirements: https://www.cisa.gov/news-events/directives/bod-26-04-implementation-guidance-prioritizing-security-updates-based-risk ; https://nvd.nist.gov/vuln/detail/CVE-2026-145459",
+      "referencias": [
+        {
+          "url": "https://support.apple.com/en-us/150281",
+          "fuente": "product-security@apple.com",
+          "etiquetas": [
+            "Release Notes",
+            "Vendor Advisory"
+          ]
+        },
+        {
+          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-145459",
+          "fuente": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+          "etiquetas": [
+            "US Government Resource"
+          ]
+        }
+      ],
+      "nvd_estado": "Analyzed",
+      "nvd_error": null
+    }
+  ],
+  "malware": {
+    "estado": "omitido",
+    "mensaje": "no se configuró la variable de entorno ABUSECH_AUTH_KEY",
+    "dias": 1,
+    "familias": []
+  },
+  "linea_base": null
+}
