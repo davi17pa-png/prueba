@@ -1,0 +1,236 @@
+{
+  "metadatos": {
+    "version_esquema": "1.0",
+    "fecha": "2026-12-24",
+    "generado": "2026-12-24T17:34:30",
+    "organizacion": "Organizacion de ejemplo",
+    "primera_ejecucion": false,
+    "simulacion": false,
+    "fuentes": [
+      "CISA KEV",
+      "NVD API 2.0"
+    ],
+    "avisos": [
+      "NVD no devolvió datos para: CVE-2026-144980."
+    ]
+  },
+  "resumen": {
+    "total_catalogo_kev": 1867,
+    "nuevas_detectadas": 4,
+    "analizadas": 4,
+    "afectan_inventario": 0,
+    "vinculadas_ransomware": 0,
+    "fecha_limite_urgente": 4,
+    "cvss_critico": 2
+  },
+  "vulnerabilidades": [
+    {
+      "cve_id": "CVE-2026-125615",
+      "fabricante": "Six Apart",
+      "producto": "Movable Type",
+      "nombre": "Six Apart Movable Type OS Command Injection Vulnerability",
+      "prioridad_interna": "INFORMATIVA / EXTERNA",
+      "afecta_inventario": false,
+      "activos_afectados": [],
+      "uso_ransomware": false,
+      "ransomware": "No reportado",
+      "fecha_incorporacion_kev": "2026-12-23",
+      "fecha_limite": "2026-12-26",
+      "dias_restantes": 2,
+      "estado_fecha_limite": "Faltan 2 días",
+      "cvss": {
+        "version": "3.0",
+        "puntuacion": 9.8,
+        "severidad": "CRITICAL",
+        "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "descripcion_cisa": "Six Apart Movable Type contains an OS command injection vulnerability in mt-wizard.cgi that allows an unauthenticated remote attacker to execute arbitrary operating system commands by sending a specially crafted request.",
+      "descripcion_nvd": "Movable Type and PowerCMS contain an OS command injection vulnerability. If a remote unauthenticated attacker sends a specially crafted request to mt-wizard.cgi, an arbitrary OS command may be executed.",
+      "idioma_descripcion_nvd": "en",
+      "accion_requerida": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "notas_cisa": "https://www.sixapart.jp/movabletype/news/2026/12/01-1100.html ; BOD 26-04: https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk ; Forensics Triage Requirements: https://www.cisa.gov/news-events/directives/bod-26-04-implementation-guidance-prioritizing-security-updates-based-risk ; https://nvd.nist.gov/vuln/detail/CVE-2026-125615",
+      "referencias": [
+        {
+          "url": "https://movabletype.org/news/2026/12/mt-932-released.html",
+          "fuente": "vultures@jpcert.or.jp",
+          "etiquetas": [
+            "Mitigation",
+            "Vendor Advisory"
+          ]
+        },
+        {
+          "url": "https://www.powercms.jp/news/cve-2026-125615.html",
+          "fuente": "vultures@jpcert.or.jp",
+          "etiquetas": [
+            "Mitigation",
+            "Vendor Advisory"
+          ]
+        },
+        {
+          "url": "https://www.sixapart.jp/movabletype/news/2026/12/01-1100.html",
+          "fuente": "vultures@jpcert.or.jp",
+          "etiquetas": [
+            "Release Notes",
+            "Vendor Advisory"
+          ]
+        },
+        {
+          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-125615",
+          "fuente": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+          "etiquetas": [
+            "US Government Resource"
+          ]
+        },
+        {
+          "url": "https://jvn.jp/en/jp/JVN47533099/",
+          "fuente": "vultures@jpcert.or.jp",
+          "etiquetas": [
+            "Third Party Advisory"
+          ]
+        }
+      ],
+      "nvd_estado": "Analyzed",
+      "nvd_error": null
+    },
+    {
+      "cve_id": "CVE-2026-156441",
+      "fabricante": "Quantum",
+      "producto": "CatDV",
+      "nombre": "Quantum CatDV Server Missing Authentication for Critical Function Vulnerability",
+      "prioridad_interna": "INFORMATIVA / EXTERNA",
+      "afecta_inventario": false,
+      "activos_afectados": [],
+      "uso_ransomware": false,
+      "ransomware": "No reportado",
+      "fecha_incorporacion_kev": "2026-12-23",
+      "fecha_limite": "2026-12-26",
+      "dias_restantes": 2,
+      "estado_fecha_limite": "Faltan 2 días",
+      "cvss": {
+        "version": "3.1",
+        "puntuacion": 9.1,
+        "severidad": "CRITICAL",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
+      },
+      "descripcion_cisa": "Quantum CatDV Server contains a missing authentication for critical function vulnerability that allows a remote unauthenticated attacker to create a user account, including an administrator account, and use the account to obtain authenticated access to the application.",
+      "descripcion_nvd": "Quantum CatDV Server before 10.8.1 does not properly restrict creation of user accounts. A remote attacker can create an account (e.g., an administrator user account) and use it to obtain authenticated access to the application, as exploited in the wild in December 2026. This product was formerly named Square Box (aka Squarebox) CatDV.",
+      "idioma_descripcion_nvd": "en",
+      "accion_requerida": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "notas_cisa": "https://www.quantum.com/en/service-support/downloads-and-firmware/catdv ; https://www.squarebox.com/download/ServerReleaseNotes.html ; BOD 26-04: https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk ; Forensics Triage Requirements: https://www.cisa.gov/news-events/directives/bod-26-04-implementation-guidance-prioritizing-security-updates-based-risk ; https://nvd.nist.gov/vuln/detail/CVE-2026-156441",
+      "referencias": [
+        {
+          "url": "https://www.quantum.com/en/service-support/security-bulletins/",
+          "fuente": "cve@mitre.org",
+          "etiquetas": [
+            "Vendor Advisory"
+          ]
+        },
+        {
+          "url": "https://www.quantum.com/en/service-support/downloads-and-firmware/catdv/",
+          "fuente": "cve@mitre.org",
+          "etiquetas": [
+            "Patch",
+            "Product"
+          ]
+        },
+        {
+          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-156441",
+          "fuente": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+          "etiquetas": [
+            "US Government Resource"
+          ]
+        }
+      ],
+      "nvd_estado": "Analyzed",
+      "nvd_error": null
+    },
+    {
+      "cve_id": "CVE-2026-156442",
+      "fabricante": "Quantum",
+      "producto": "CatDV",
+      "nombre": "Quantum CatDV Server Improper Neutralization of Special Elements used in an SQL Command Vulnerability",
+      "prioridad_interna": "INFORMATIVA / EXTERNA",
+      "afecta_inventario": false,
+      "activos_afectados": [],
+      "uso_ransomware": false,
+      "ransomware": "No reportado",
+      "fecha_incorporacion_kev": "2026-12-23",
+      "fecha_limite": "2026-12-26",
+      "dias_restantes": 2,
+      "estado_fecha_limite": "Faltan 2 días",
+      "cvss": {
+        "version": "3.1",
+        "puntuacion": 8.1,
+        "severidad": "HIGH",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N"
+      },
+      "descripcion_cisa": "Quantum CatDV Server contains an improper neutralization of special elements used in an SQL command vulnerability that allows a highly privileged authenticated user to impact application confidentiality and integrity over the network.",
+      "descripcion_nvd": "Quantum CatDV Server before 10.8.1 allows authenticated users to degrade confidentiality and integrity via the network, as exploited in the wild in December 2026. This product was formerly named Square Box (aka Squarebox) CatDV.",
+      "idioma_descripcion_nvd": "en",
+      "accion_requerida": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "notas_cisa": "https://www.quantum.com/en/service-support/downloads-and-firmware/catdv ; https://www.squarebox.com/download/ServerReleaseNotes.html ; BOD 26-04: https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk ; Forensics Triage Requirements: https://www.cisa.gov/news-events/directives/bod-26-04-implementation-guidance-prioritizing-security-updates-based-risk ; https://nvd.nist.gov/vuln/detail/CVE-2026-156442",
+      "referencias": [
+        {
+          "url": "https://www.quantum.com/en/service-support/security-bulletins/",
+          "fuente": "cve@mitre.org",
+          "etiquetas": [
+            "Vendor Advisory"
+          ]
+        },
+        {
+          "url": "https://www.quantum.com/en/service-support/downloads-and-firmware/catdv/",
+          "fuente": "cve@mitre.org",
+          "etiquetas": [
+            "Patch",
+            "Product"
+          ]
+        },
+        {
+          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-156442",
+          "fuente": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+          "etiquetas": [
+            "US Government Resource"
+          ]
+        }
+      ],
+      "nvd_estado": "Analyzed",
+      "nvd_error": null
+    },
+    {
+      "cve_id": "CVE-2026-144980",
+      "fabricante": "Six Apart",
+      "producto": "Movable Type",
+      "nombre": "Six Apart Movable Type Observable Discrepancy Vulnerability",
+      "prioridad_interna": "INFORMATIVA / EXTERNA",
+      "afecta_inventario": false,
+      "activos_afectados": [],
+      "uso_ransomware": false,
+      "ransomware": "No reportado",
+      "fecha_incorporacion_kev": "2026-12-23",
+      "fecha_limite": "2026-12-26",
+      "dias_restantes": 2,
+      "estado_fecha_limite": "Faltan 2 días",
+      "cvss": {
+        "version": null,
+        "puntuacion": null,
+        "severidad": null,
+        "vector": null
+      },
+      "descripcion_cisa": "Six Apart Movable Type contains an observable discrepancy vulnerability in its Data API that allows a remote, unauthenticated attacker to obtain sensitive information through list endpoints.",
+      "descripcion_nvd": null,
+      "idioma_descripcion_nvd": null,
+      "accion_requerida": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "notas_cisa": "https://www.sixapart.jp/movabletype/news/2026/12/22-1100.html ; BOD 26-04: https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk ; Forensics Triage Requirements: https://www.cisa.gov/news-events/directives/bod-26-04-implementation-guidance-prioritizing-security-updates-based-risk ; https://nvd.nist.gov/vuln/detail/CVE-2026-144980",
+      "referencias": [],
+      "nvd_estado": null,
+      "nvd_error": "Se agotó el tiempo de espera (30 s) al consultar NVD"
+    }
+  ],
+  "malware": {
+    "estado": "omitido",
+    "mensaje": "no se configuró la variable de entorno ABUSECH_AUTH_KEY",
+    "dias": 1,
+    "familias": []
+  },
+  "linea_base": null
+}
