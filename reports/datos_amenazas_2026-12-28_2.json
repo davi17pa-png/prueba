@@ -1,0 +1,183 @@
+{
+  "metadatos": {
+    "version_esquema": "1.0",
+    "fecha": "2026-12-28",
+    "generado": "2026-12-28T21:23:09",
+    "organizacion": "Organizacion de ejemplo",
+    "primera_ejecucion": false,
+    "simulacion": false,
+    "fuentes": [
+      "CISA KEV",
+      "NVD API 2.0"
+    ],
+    "avisos": []
+  },
+  "resumen": {
+    "total_catalogo_kev": 1870,
+    "nuevas_detectadas": 3,
+    "analizadas": 3,
+    "afectan_inventario": 0,
+    "vinculadas_ransomware": 0,
+    "fecha_limite_urgente": 3,
+    "cvss_critico": 2
+  },
+  "vulnerabilidades": [
+    {
+      "cve_id": "CVE-2026-152654",
+      "fabricante": "SonicWall",
+      "producto": "SMA1000 Appliances",
+      "nombre": "SonicWall SMA1000 Appliances Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+      "prioridad_interna": "INFORMATIVA / EXTERNA",
+      "afecta_inventario": false,
+      "activos_afectados": [],
+      "uso_ransomware": false,
+      "ransomware": "No reportado",
+      "fecha_incorporacion_kev": "2026-12-28",
+      "fecha_limite": "2026-12-31",
+      "dias_restantes": 3,
+      "estado_fecha_limite": "Faltan 3 días",
+      "cvss": {
+        "version": "3.1",
+        "puntuacion": 9.8,
+        "severidad": "CRITICAL",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "descripcion_cisa": "SonicWall SMA1000 Appliances contain an authentication bypass using an alternate path or channel in the management console REST API vulnerability. A remote unauthenticated attacker with access to the management interface can read appliance configuration and modify security-relevant settings; when SSH is reachable, exploitation may enable takeover of the underlying operating system.",
+      "descripcion_nvd": "The management console REST API of SonicWall SMA 1000 Series appliances running firmware version 12.4.x has an authentication bypass vulnerability. A remote, unauthenticated attacker who can reach the management interface can read the appliance configuration, including can change security-relevant settings. On appliances where SSH is reachable, the attacker may be able to take control of the underlying operating system.",
+      "idioma_descripcion_nvd": "en",
+      "accion_requerida": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "notas_cisa": "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024 ; BOD 26-04: https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk ; Forensics Triage Requirements: https://www.cisa.gov/news-events/directives/bod-26-04-implementation-guidance-prioritizing-security-updates-based-risk ; https://nvd.nist.gov/vuln/detail/CVE-2026-152654",
+      "referencias": [
+        {
+          "url": "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024",
+          "fuente": "PSIRT@sonicwall.com",
+          "etiquetas": [
+            "Vendor Advisory"
+          ]
+        },
+        {
+          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-152654",
+          "fuente": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+          "etiquetas": []
+        }
+      ],
+      "nvd_estado": "Undergoing Analysis",
+      "nvd_error": null
+    },
+    {
+      "cve_id": "CVE-2026-139968",
+      "fabricante": "Six Apart",
+      "producto": "Movable Type",
+      "nombre": "Six Apart Movable Type Code Injection Vulnerability",
+      "prioridad_interna": "INFORMATIVA / EXTERNA",
+      "afecta_inventario": false,
+      "activos_afectados": [],
+      "uso_ransomware": false,
+      "ransomware": "No reportado",
+      "fecha_incorporacion_kev": "2026-12-28",
+      "fecha_limite": "2026-12-31",
+      "dias_restantes": 3,
+      "estado_fecha_limite": "Faltan 3 días",
+      "cvss": {
+        "version": "3.0",
+        "puntuacion": 9.8,
+        "severidad": "CRITICAL",
+        "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "descripcion_cisa": "Six Apart Movable Type contains a code injection vulnerability that may allow a remote unauthenticated attacker to execute arbitrary Perl code.",
+      "descripcion_nvd": "Movable Type contains a code injection vulnerability, which may allow a remote unauthenticated attacker to execute arbitrary Perl code.",
+      "idioma_descripcion_nvd": "en",
+      "accion_requerida": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "notas_cisa": "https://www.sixapart.jp/movabletype/news/2026/12/22-1100.html ; https://movabletype.org/news/2026/12/mt-933-released.html ; BOD 26-04: https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk ; Forensics Triage Requirements: https://www.cisa.gov/news-events/directives/bod-26-04-implementation-guidance-prioritizing-security-updates-based-risk ; https://nvd.nist.gov/vuln/detail/CVE-2026-139968",
+      "referencias": [
+        {
+          "url": "https://movabletype.org/news/2026/12/mt-933-released.html",
+          "fuente": "vultures@jpcert.or.jp",
+          "etiquetas": [
+            "Mitigation",
+            "Vendor Advisory"
+          ]
+        },
+        {
+          "url": "https://www.sixapart.jp/movabletype/news/2026/12/22-1100.html",
+          "fuente": "vultures@jpcert.or.jp",
+          "etiquetas": [
+            "Release Notes",
+            "Vendor Advisory"
+          ]
+        },
+        {
+          "url": "https://jvn.jp/en/jp/JVN87281170/",
+          "fuente": "vultures@jpcert.or.jp",
+          "etiquetas": [
+            "Third Party Advisory"
+          ]
+        },
+        {
+          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-139968",
+          "fuente": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+          "etiquetas": []
+        }
+      ],
+      "nvd_estado": "Undergoing Analysis",
+      "nvd_error": null
+    },
+    {
+      "cve_id": "CVE-2026-155261",
+      "fabricante": "Rocket Software",
+      "producto": "Rocket Terminal Emulator",
+      "nombre": "Rocket Software Rocket Terminal Emulator Missing Authentication for Critical Function Vulnerability",
+      "prioridad_interna": "INFORMATIVA / EXTERNA",
+      "afecta_inventario": false,
+      "activos_afectados": [],
+      "uso_ransomware": false,
+      "ransomware": "No reportado",
+      "fecha_incorporacion_kev": "2026-12-28",
+      "fecha_limite": "2026-12-31",
+      "dias_restantes": 3,
+      "estado_fecha_limite": "Faltan 3 días",
+      "cvss": {
+        "version": "3.1",
+        "puntuacion": 7.2,
+        "severidad": "HIGH",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:L/I:L/A:N"
+      },
+      "descripcion_cisa": "Rocket Software Rocket Terminal Emulator Web Edition (RTE Web) contains a missing authentication for critical function vulnerability that could allow a remote, unauthenticated attacker to use the vulnerable application as a proxy to establish TCP connections via WebSocket to any address accessible by the application, including otherwise unreachable networks and hosts.",
+      "descripcion_nvd": "Rocket Terminal Emulator Web Edition (RTE Web)  allow a remote, unauthenticated attacker to make WebSocket TCP connections to any addresses accessible by a vulnerable RTE Web application. An attacker could enumerate and make TCP connections to otherwise unreachable networks and hosts. All 10.* versions of RTE Web are affected.",
+      "idioma_descripcion_nvd": "en",
+      "accion_requerida": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "notas_cisa": "https://community.rocketsoftware.com/rocket-host-access-24/rocket-te-web-rte-web-and-rocket-web-deployment-manager-wdm-security-vulnerability-36712 ; BOD 26-04: https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk ; Forensics Triage Requirements: https://www.cisa.gov/news-events/directives/bod-26-04-implementation-guidance-prioritizing-security-updates-based-risk ; https://nvd.nist.gov/vuln/detail/CVE-2026-155261",
+      "referencias": [
+        {
+          "url": "https://community.rocketsoftware.com/rocket-host-access-24/rocket-te-web-rte-web-and-rocket-web-deployment-manager-wdm-security-vulnerability-36712",
+          "fuente": "9119a7d8-5eab-497f-8521-727c672e3725",
+          "etiquetas": [
+            "Vendor Advisory"
+          ]
+        },
+        {
+          "url": "https://www.cve.org/CVERecord?id=CVE-2026-155261",
+          "fuente": "9119a7d8-5eab-497f-8521-727c672e3725",
+          "etiquetas": [
+            "Third Party Advisory",
+            "VDB Entry"
+          ]
+        },
+        {
+          "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-155261",
+          "fuente": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+          "etiquetas": []
+        }
+      ],
+      "nvd_estado": "Undergoing Analysis",
+      "nvd_error": null
+    }
+  ],
+  "malware": {
+    "estado": "omitido",
+    "mensaje": "no se configuró la variable de entorno ABUSECH_AUTH_KEY",
+    "dias": 1,
+    "familias": []
+  },
+  "linea_base": null
+}
