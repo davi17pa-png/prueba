@@ -25,7 +25,7 @@ on:
     paths:
       - "docs/**"
       - "reports/**"
-      - "config/inventario.json"
+      - "config/inventario.ejemplo.json"
       - "config/palabras_clave.json"
       - "fuentes_datasets.yaml"
       - "modules/web.py"
@@ -50,6 +50,12 @@ jobs:
     steps:
       - name: Descargar el repositorio
         uses: actions/checkout@v4
+
+      # El repositorio es público: falla si se subió el inventario real o sus salidas
+      - name: Verificar que no se suban datos privados
+        run: |
+          privados=$(git ls-files 'config/*.privado.*' 'config/inventario.json' 'reports_privados/*' 'database_privada/*')
+          if [ -n "$privados" ]; then echo "Archivos privados en el repositorio: $privados"; exit 1; fi
 
       - name: Instalar Python
         uses: actions/setup-python@v5
@@ -125,6 +131,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.ref_name }}
+
+      # El repositorio es público: falla si se subió el inventario real o sus salidas
+      - name: Verificar que no se suban datos privados
+        run: |
+          privados=$(git ls-files 'config/*.privado.*' 'config/inventario.json' 'reports_privados/*' 'database_privada/*')
+          if [ -n "$privados" ]; then echo "Archivos privados en el repositorio: $privados"; exit 1; fi
 
       - name: Instalar Python
         uses: actions/setup-python@v5

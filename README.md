@@ -69,7 +69,7 @@ streamlit run app.py
 
 En GitHub Codespaces, abra el puerto **8501** cuando aparezca el aviso.
 
-- **Datos reales:** el dashboard muestra los resultados guardados en `reports/` y el inventario de `config/inventario.json`, sin modificarlo. Si todavía no hay datos, lo indica.
+- **Datos reales:** el dashboard muestra los resultados guardados y el inventario, sin modificarlo. Si existe `config/inventario.privado.json` (modo privado), usa ese inventario y `reports_privados/`; si no, el de ejemplo y `reports/`. Si todavía no hay datos, lo indica.
 - **Ejecutar análisis:** el botón del menú lateral lanza el flujo real de `main.py`. Por defecto está marcado el **modo simulación**, que no actualiza el historial.
 - **Fuentes de inteligencia:** en el panel principal, el botón **Comprobar conexión** de cada fuente hace una consulta real y mínima a CISA KEV, NVD o abuse.ch. abuse.ch solo se consulta si está definido `ABUSECH_AUTH_KEY`.
 - **Tema oscuro:** se configura en `.streamlit/config.toml`.
@@ -93,7 +93,7 @@ La carpeta `docs/` contiene un dashboard estático: `index.html`, `styles.css` y
 
 ### Cómo obtiene los datos
 
-GitHub Pages solo publica `docs/`, así que la web no puede leer directamente `reports/` ni `config/inventario.json`. El comando `python3 -m modules.web` copia a `docs/data/` los **30 reportes más recientes**, el inventario, las menciones OSINT (`database/menciones.json`) y las palabras clave. También exporta el registro de licencias a `fuentes.json` y crea el índice `docs/data/manifest.json`. La web siempre abre el más reciente y tiene un selector para ver los anteriores.
+GitHub Pages solo publica `docs/`, así que la web no puede leer directamente `reports/` ni `config/`. El comando `python3 -m modules.web` copia a `docs/data/` los **30 reportes más recientes**, el inventario **de ejemplo** (nunca el privado), las menciones OSINT (`database/menciones.json`) y las palabras clave. También exporta el registro de licencias a `fuentes.json` y crea el índice `docs/data/manifest.json`. La web siempre abre el más reciente y tiene un selector para ver los anteriores.
 
 `docs/data/` se genera automáticamente y está en `.gitignore`.
 
@@ -223,7 +223,22 @@ Sin este permiso, el boletín se genera y se publica como *artifact*, pero el pa
 
 ## Inventario
 
-Los activos se definen en `config/inventario.json`:
+El repositorio es público, por eso hay dos inventarios (detalle en [docs_proyecto/01_arquitectura.md](docs_proyecto/01_arquitectura.md)):
+
+| Archivo | ¿Se sube? | Uso |
+|---|---|---|
+| `config/inventario.ejemplo.json` | Sí | Ejemplo público. Lo usan GitHub Actions y GitHub Pages |
+| `config/inventario.privado.json` | **Nunca** (`.gitignore`) | **Sus activos reales.** Es el que usted edita |
+
+Para empezar con sus activos:
+
+```bash
+cp config/inventario.ejemplo.json config/inventario.privado.json   # y edítelo
+```
+
+Con el inventario privado, `main.py` y Streamlit trabajan en **modo privado** y guardan reportes, historial y menciones en `reports_privados/` y `database_privada/`, que tampoco se suben. Las palabras clave admiten lo mismo: `config/palabras_clave.privado.json` reemplaza a `config/palabras_clave.json`. No ponga IPs ni hostnames en ningún inventario: el cruce solo necesita fabricante y producto.
+
+Formato:
 
 ```json
 {
@@ -284,7 +299,7 @@ main.py                 Flujo diario completo
 app.py                  Dashboard Streamlit (streamlit run app.py)
 docs/                   Dashboard web estático para GitHub Pages
 modules/web.py          Publica los datos de la web en docs/data/
-config/inventario.json  Activos de la organización
+config/inventario.ejemplo.json  Inventario público de ejemplo (el real, inventario.privado.json, no se sube)
 modules/cisa.py         Catálogo CISA KEV
 modules/nvd.py          API 2.0 de NVD (descripción, CVSS, referencias)
 modules/analyzer.py     Historial, cruce con inventario, ransomware, plazos y prioridad
@@ -293,6 +308,8 @@ modules/reporter.py     Boletín Markdown y datos JSON
 modules/osint.py        Monitoreo OSINT (RSS, Reddit, ransomware.live, abuse.ch)
 modules/licencias.py    Validador del registro de licencias
 modules/datasets.py     Integración de datasets aprobados (PoC-in-GitHub)
+modules/configuracion.py  Modo público (ejemplo) o privado (inventario real)
+docs_proyecto/          Mapeo del proyecto: arquitectura, base de datos, veredicto, entrenamiento, laboratorio y licencias
 config/palabras_clave.json  Palabras clave a resaltar (editable)
 fuentes_datasets.yaml   Registro de datasets y licencias
 tests/                  Pruebas sin red (unittest y node --test)

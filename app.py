@@ -10,7 +10,7 @@ resultados ni da por ejecutada una consulta que no se haya hecho.
 Origen de los datos (capa de datos, más abajo):
     - reports/datos_amenazas_*.json   resultados generados por main.py
     - reports/boletin_*.md            boletines diarios en Markdown
-    - config/inventario.json          activos vigilados (solo lectura)
+    - config/inventario.privado.json  activos reales (solo lectura; si no existe, el de ejemplo)
     - database/estado_procesados.json historial de CVE reportados (solo lectura)
 
 Conexión con los módulos del proyecto (capa de servicios, más abajo):
@@ -35,17 +35,20 @@ from pathlib import Path
 import streamlit as st
 
 import main as flujo_diario
-from modules import abusech, analyzer, cisa, licencias, nvd
+from modules import abusech, analyzer, cisa, configuracion, licencias, nvd
 
 # ---------------------------------------------------------------------------
 # Configuración general
 # ---------------------------------------------------------------------------
 
 RAIZ = Path(__file__).resolve().parent
-RUTA_INVENTARIO = RAIZ / "config" / "inventario.json"
-RUTA_HISTORIAL = RAIZ / "database" / "estado_procesados.json"
-RUTA_MENCIONES = RAIZ / "database" / "menciones.json"
-CARPETA_REPORTES = RAIZ / "reports"
+# Con config/inventario.privado.json se trabaja en modo privado: inventario
+# real y salidas en reports_privados/ y database_privada/ (no se suben).
+RUTA_INVENTARIO = configuracion.ruta_inventario(RAIZ)
+RUTA_HISTORIAL = configuracion.ruta_historial(RAIZ)
+RUTA_MENCIONES = configuracion.ruta_menciones(RAIZ)
+CARPETA_REPORTES = configuracion.carpeta_reportes(RAIZ)
+NOMBRE_INVENTARIO = RUTA_INVENTARIO.relative_to(RAIZ).as_posix()
 CARPETA_EXPORTACIONES = RAIZ / "exports"
 
 # Secciones del menú lateral y su icono
@@ -753,15 +756,15 @@ def pagina_vulnerabilidades(contexto):
 
 
 def pagina_inventario(contexto):
-    """Activos reales de config/inventario.json (solo lectura)."""
-    encabezado("Inventario tecnológico", "Activos vigilados, leídos de config/inventario.json (solo lectura).")
+    """Activos del inventario (privado si existe; si no, el de ejemplo). Solo lectura."""
+    encabezado("Inventario tecnológico", f"Activos vigilados, leídos de {NOMBRE_INVENTARIO} (solo lectura).")
     if not contexto["inventario"]:
         st.error(contexto["error_inventario"] or "No se pudo leer el inventario.")
-        sin_datos("Inventario no disponible.", "Revise que exista config/inventario.json con la lista «activos».")
+        sin_datos("Inventario no disponible.", f"Revise que exista {NOMBRE_INVENTARIO} con la lista «activos».")
         return
     activos = contexto["inventario"]["activos"]
     if not activos:
-        sin_datos("El inventario no tiene activos.", "Añada activos en config/inventario.json.")
+        sin_datos("El inventario no tiene activos.", f"Añada activos en {NOMBRE_INVENTARIO}.")
         return
 
     columnas = st.columns(4, gap="medium")
@@ -802,7 +805,11 @@ def pagina_inventario(contexto):
                    "versión instalada está afectada.")
     if not contexto["reporte"]:
         st.info("Ejecute un análisis para ver cuántas vulnerabilidades afectan a cada activo.")
-    st.caption("Para modificar los activos, edite config/inventario.json. El dashboard no lo modifica.")
+    st.caption(("Para modificar los activos, edite config/inventario.privado.json (no se sube al repositorio). "
+                if configuracion.es_privado(RAIZ) else
+                "Está viendo el inventario de EJEMPLO. Para usar sus activos reales: "
+                "cp config/inventario.ejemplo.json config/inventario.privado.json y edítelo (no se sube). ")
+               + "El dashboard no lo modifica.")
 
 
 def pagina_riesgos(contexto):
@@ -1221,12 +1228,12 @@ def pagina_exportaciones(contexto):
                 st.success(f"Guardado: exports/{destino.name} ({len(filas_completas)} filas)")
         with c4, st.container(border=True):
             st.markdown("**🖥️ Inventario (JSON)**")
-            st.caption("Copia de config/inventario.json. El archivo original no se modifica.")
+            st.caption(f"Copia de {NOMBRE_INVENTARIO}. El archivo original no se modifica.")
             if RUTA_INVENTARIO.exists():
                 st.download_button("⬇️ Descargar inventario", RUTA_INVENTARIO.read_bytes(),
                                    file_name="inventario.json", mime="application/json")
             else:
-                st.caption("No existe config/inventario.json.")
+                st.caption(f"No existe {NOMBRE_INVENTARIO}.")
 
     st.caption("Los boletines en Markdown se descargan desde «Boletines diarios». En GitHub Actions, "
                "cada ejecución diaria también publica los reportes como artifact.")
@@ -1242,6 +1249,11 @@ def barra_lateral(reportes):
         mostrar_html('<div style="padding:4px 0 14px 0"><div class="ia-marca" style="font-size:1.05rem">'
              '🛡️ INVESTIGADOR DE <b>AMENAZAS</b></div>'
              '<div class="ia-sub">Ciberinteligencia · SOC</div></div>')
+        if configuracion.es_privado(RAIZ):
+            st.caption("🔒 Modo privado: inventario real (config/inventario.privado.json). "
+                       "Reportes en reports_privados/, que no se suben.")
+        else:
+            st.caption("🧪 Modo público: inventario de ejemplo (config/inventario.ejemplo.json).")
 
         seccion = st.radio("Navegación", list(SECCIONES), key="seccion",
                            format_func=lambda s: f"{SECCIONES[s]}  {s}", label_visibility="collapsed")

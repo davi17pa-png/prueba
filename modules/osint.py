@@ -19,7 +19,7 @@ Fuentes:
 
 Cada mención guarda: fecha, fuente, título, resumen corto, enlace, grupo
 atacante, víctima, sector, país, CVE y tecnologías mencionadas. Se cruza con
-el catálogo CISA KEV, el inventario y config/palabras_clave.json, y se marca
+el catálogo CISA KEV, el inventario y las palabras clave, y se marca
 con las etiquetas "Relacionado con inventario", "Relacionado con KEV" y
 "Sin verificar" (comunidad y reclamos de atacantes).
 
@@ -46,9 +46,14 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
+try:  # importado desde la raíz o ejecutado como python3 -m modules.<módulo>
+    from modules import configuracion
+except ImportError:  # pragma: no cover
+    import configuracion
+
 RAIZ = Path(__file__).resolve().parent.parent
-RUTA_PALABRAS_CLAVE = RAIZ / "config" / "palabras_clave.json"
-RUTA_ALMACEN = RAIZ / "database" / "menciones.json"
+RUTA_PALABRAS_CLAVE = configuracion.ruta_palabras_clave(RAIZ)  # privado si existe; si no, el público
+RUTA_ALMACEN = configuracion.ruta_menciones(RAIZ)
 RUTA_LOG = RAIZ / "logs" / "osint.log"
 
 AGENTE = "investigador-amenazas/1.0 (+https://github.com/davi17pa-png/prueba)"

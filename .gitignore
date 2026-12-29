@@ -7,3 +7,17 @@ docs/data/
 
 # Registro de ejecución del monitoreo OSINT (se publica como artifact en Actions, no en el repo)
 logs/
+
+# Inventario REAL y datos derivados de él: nunca se suben (el repositorio es público).
+# El inventario público de ejemplo es config/inventario.ejemplo.json.
+config/inventario.privado.json
+config/palabras_clave.privado.json
+config/*.privado.*
+# Nombre anterior del inventario (por si queda una copia local con datos reales)
+config/inventario.json
+reports_privados/
+database_privada/
+
+# Bases de datos locales (Fase C): pueden contener el inventario real
+*.sqlite
+*.db

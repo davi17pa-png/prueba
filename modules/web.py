@@ -2,12 +2,12 @@
 Publicador de datos para el dashboard web estático (docs/, GitHub Pages).
 
 GitHub Pages solo publica la carpeta docs/, así que la web no puede leer
-directamente reports/ ni config/inventario.json. Este módulo copia a
+directamente reports/ ni config/. Este módulo copia a
 docs/data/ los últimos reportes generados por main.py y el inventario, y
 crea un índice (manifest.json) que la web lee para saber qué hay disponible:
 
     docs/data/manifest.json
-    docs/data/inventario.json
+    docs/data/inventario.json         (SIEMPRE el de ejemplo: config/inventario.ejemplo.json)
     docs/data/reportes/datos_amenazas_AAAA-MM-DD.json
     docs/data/reportes/boletin_AAAA-MM-DD.md
     docs/data/menciones.json          (monitoreo OSINT, de database/menciones.json)
@@ -36,7 +36,9 @@ except ImportError:  # pragma: no cover
 
 RAIZ = Path(__file__).resolve().parent.parent
 CARPETA_REPORTES = RAIZ / "reports"
-RUTA_INVENTARIO = RAIZ / "config" / "inventario.json"
+# La web es pública: usa solo datos públicos, nunca el inventario privado
+# (config/inventario.privado.json) ni sus salidas (reports_privados/).
+RUTA_INVENTARIO = RAIZ / "config" / "inventario.ejemplo.json"
 RUTA_MENCIONES = RAIZ / "database" / "menciones.json"
 RUTA_PALABRAS_CLAVE = RAIZ / "config" / "palabras_clave.json"
 CARPETA_DATOS_WEB = RAIZ / "docs" / "data"

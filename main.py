@@ -8,7 +8,8 @@ Pasos:
        (modules/analyzer.py). En la primera ejecución analiza solo los 5 más
        recientes y registra el resto del catálogo como línea base.
     3. Enriquece los CVE nuevos con descripción y CVSS de NVD (modules/nvd.py).
-    4. Cruza con config/inventario.json, clasifica ransomware y fecha límite
+    4. Cruza con el inventario (config/inventario.privado.json si existe; si no,
+       config/inventario.ejemplo.json), clasifica ransomware y fecha límite
        y ordena por prioridad (modules/analyzer.py).
     5. PoC públicos por CVE desde PoC-in-GitHub (modules/datasets.py), solo si
        fuentes_datasets.yaml lo tiene Aprobado con integración automática.
@@ -41,15 +42,16 @@ import sys
 from datetime import date, datetime
 from pathlib import Path
 
-from modules import abusech, analyzer, cisa, datasets, nvd, osint, reporter
+from modules import abusech, analyzer, cisa, configuracion, datasets, nvd, osint, reporter
 
 RAIZ = Path(__file__).resolve().parent
 
-# Rutas del proyecto
-RUTA_INVENTARIO = RAIZ / "config" / "inventario.json"
-RUTA_ESTADO = RAIZ / "database" / "estado_procesados.json"
-RUTA_MENCIONES = RAIZ / "database" / "menciones.json"
-CARPETA_REPORTES = RAIZ / "reports"
+# Rutas del proyecto. Con config/inventario.privado.json (modo privado) las
+# salidas van a reports_privados/ y database_privada/, que no se suben.
+RUTA_INVENTARIO = configuracion.ruta_inventario(RAIZ)
+RUTA_ESTADO = configuracion.ruta_historial(RAIZ)
+RUTA_MENCIONES = configuracion.ruta_menciones(RAIZ)
+CARPETA_REPORTES = configuracion.carpeta_reportes(RAIZ)
 
 # CVE que se analizan en la primera ejecución (sin historial previo)
 MAX_PRIMERA_EJECUCION = 5
@@ -295,7 +297,7 @@ def main():
     )
     parser.add_argument(
         "--estado", type=Path, default=RUTA_ESTADO,
-        help="ruta del historial de CVE reportados (por defecto: database/estado_procesados.json)",
+        help=f"ruta del historial de CVE reportados (por defecto: {RUTA_ESTADO.relative_to(RAIZ)})",
     )
     parser.add_argument(
         "--max-nvd", type=int, default=MAX_CONSULTAS_NVD,
@@ -311,12 +313,15 @@ def main():
     )
     parser.add_argument(
         "--menciones", type=Path, default=RUTA_MENCIONES,
-        help="almacén de menciones OSINT (por defecto: database/menciones.json)",
+        help=f"almacén de menciones OSINT (por defecto: {RUTA_MENCIONES.relative_to(RAIZ)})",
     )
     argumentos = parser.parse_args()
 
     logging.basicConfig(level=logging.WARNING, format="Aviso: %(message)s")
-    print(f"Investigador de Amenazas · {datetime.now():%Y-%m-%d %H:%M}\n")
+    print(f"Investigador de Amenazas · {datetime.now():%Y-%m-%d %H:%M}")
+    print(f"{configuracion.descripcion(RAIZ)}\n")
+    for aviso in configuracion.avisos(RAIZ):
+        print(f"Aviso: {aviso}\n")
 
     try:
         ejecutar(

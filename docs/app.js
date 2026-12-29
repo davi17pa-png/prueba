@@ -3,7 +3,7 @@
 
    Lee los datos que publica `python3 -m modules.web` en docs/data/:
      data/manifest.json        índice de reportes publicados (más reciente primero)
-     data/inventario.json      copia de config/inventario.json
+     data/inventario.json      copia de config/inventario.ejemplo.json (inventario público de ejemplo)
      data/reportes/*.json|md   datos y boletines generados por main.py
 
    Solo muestra datos reales: si no hay datos, lo indica. Todo el texto que

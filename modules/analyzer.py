@@ -6,7 +6,7 @@ opcionalmente enriquecidas con NVD (modules/nvd.py), y:
 
     1. Detecta las novedades: descarta los CVE ya reportados en ejecuciones
        anteriores, usando un historial en JSON (database/estado_procesados.json).
-    2. Cruza cada vulnerabilidad con los activos de config/inventario.json.
+    2. Cruza cada vulnerabilidad con los activos del inventario (ver modules/configuracion.py).
     3. Normaliza el uso en ransomware y calcula los días hasta la fecha límite.
     4. Ordena el resultado por prioridad.
 
@@ -25,13 +25,18 @@ import unicodedata
 from datetime import date, datetime
 from pathlib import Path
 
+try:  # importado desde la raíz o ejecutado como python3 -m modules.<módulo>
+    from modules import configuracion
+except ImportError:  # pragma: no cover
+    import configuracion
+
 # Raíz del proyecto (carpeta que contiene modules/), para que las rutas por
 # defecto funcionen sin importar desde dónde se ejecute el programa
 RAIZ_PROYECTO = Path(__file__).resolve().parent.parent
 
 # Rutas por defecto del inventario y del historial de CVE reportados
-RUTA_INVENTARIO = RAIZ_PROYECTO / "config" / "inventario.json"
-RUTA_ESTADO = RAIZ_PROYECTO / "database" / "estado_procesados.json"
+RUTA_INVENTARIO = configuracion.ruta_inventario(RAIZ_PROYECTO)
+RUTA_ESTADO = configuracion.ruta_historial(RAIZ_PROYECTO)
 
 # Etiquetas de prioridad interna
 PRIORIDAD_EN_INVENTARIO = "CRÍTICA - EN INVENTARIO"
