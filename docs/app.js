@@ -466,6 +466,14 @@ function pintarTabla() {
 }
 
 /** Panel lateral con el detalle de una vulnerabilidad. */
+/** Texto del conteo de PoC públicos (sin enlazar exploits, solo la ficha del dataset). */
+function textoPoc(poc) {
+  if (!poc) return "";
+  if (!poc.cantidad) return "Sin pruebas de concepto públicas conocidas";
+  const ficha = /^https:\/\/github\.com\/nomi-sec\//.test(poc.fuente || "") ? ` · ${enlace(esc(poc.fuente), "ver lista")}` : "";
+  return `${esc(poc.cantidad)} repositorios · máx. ${esc(poc.estrellas_max)} ⭐ · última actividad ${esc(fechaCorta(poc.ultima_actividad))}${ficha}`;
+}
+
 function abrirDetalle(item) {
   const { v, origen } = item;
   const p = plazo(v);
@@ -484,6 +492,7 @@ function abrirDetalle(item) {
     <div class="insignias">
       ${insigniaSeveridad(v)}
       ${v.uso_ransomware ? insignia("Ransomware confirmado", "ins-ransomware") : ""}
+      ${v.poc_publicos?.cantidad ? insignia(`PoC públicos: ${v.poc_publicos.cantidad}`, "ins-inv") : ""}
       ${v.afecta_inventario ? insignia(v.prioridad_interna || "En inventario", "ins-activo") : insignia("Externa al inventario", "sev-NONE")}
       ${insignia(origen, "sev-NONE")}
     </div>
@@ -492,6 +501,7 @@ function abrirDetalle(item) {
       ${campo("Activos afectados", activos ? `<ul>${activos}</ul>` : "")}
       ${campo("Fecha límite de corrección (CISA)", `<span class="${p.clase}">${esc(v.fecha_limite || "—")}</span> · ${esc(p.texto)}`)}
       ${campo("Incorporada al KEV", esc(fechaCorta(v.fecha_incorporacion_kev)))}
+      ${campo("PoC públicos (PoC-in-GitHub, CC0-1.0)", textoPoc(v.poc_publicos))}
       ${campo(`Descripción${enIngles ? " (en inglés)" : ""}`, esc(descripcion))}
       ${campo("Vector CVSS", v.cvss?.vector ? `<code>${esc(v.cvss.vector)}</code> <span class="tenue">v${esc(v.cvss.version)}</span>` : "")}
       ${campo("Acción requerida (CISA, en inglés)", esc(v.accion_requerida || "No indicada"))}
@@ -615,7 +625,7 @@ function pintarMenciones() {
   }
   cuerpo.innerHTML = filtradas.slice(0, MAX_FILAS_MENCIONES).map((m) => {
     const claves = m.palabras_clave || [];
-    const enlace = /^https?:\/\//.test(m.enlace || "") ? esc(m.enlace) : "";
+    const href = /^https?:\/\//.test(m.enlace || "") ? esc(m.enlace) : "";
     const titulo = resaltar(esc(m.titulo), claves);
     const verificacion = m.verificacion === "Sin verificar"
       ? insignia("Sin verificar", "ins-sinverif") : insignia(m.verificacion || "Fuente", "ins-medio");
@@ -629,7 +639,7 @@ function pintarMenciones() {
     return `<tr>
       <td class="tenue">${esc(fechaCorta(m.fecha))}<span class="plazo-sub">${esc(String(m.fecha || "").slice(11, 16))}</span></td>
       <td>${esc(m.fuente)}<br>${verificacion}</td>
-      <td>${enlace ? `<a class="mencion-titulo" href="${enlace}" target="_blank" rel="noopener noreferrer">${titulo}</a>` : titulo}
+      <td>${href ? `<a class="mencion-titulo" href="${href}" target="_blank" rel="noopener noreferrer">${titulo}</a>` : titulo}
         <span class="mencion-resumen">${resaltar(esc(m.resumen), claves)}</span></td>
       <td>${m.grupo ? `<strong>${esc(m.grupo)}</strong>` : '<span class="tenue">—</span>'}${m.victima ? `<br>${resaltar(esc(m.victima), claves)}` : ""}</td>
       <td>${m.pais ? esc(m.pais) : '<span class="tenue">—</span>'}${m.region_latam ? " 🌎" : ""}${m.sector ? `<br><span class="tenue">${resaltar(esc(m.sector), claves)}</span>` : ""}</td>
@@ -665,11 +675,11 @@ function pintarFuentes() {
   const filas = filtrarFuentes(registro.datasets, { plataforma: $("#f-plataforma").value, estado: $("#f-estado").value });
   const integracion = { automatica: "Boletín diario", en_vivo: "En vivo (API oficial)", candidato_entrenamiento: "Candidato (entrenamiento)", ninguna: "—" };
   cuerpo.innerHTML = filas.length ? filas.map((d) => {
-    const enlace = /^https:\/\//.test(d.url || "") ? esc(d.url) : "";
+    const href = /^https:\/\//.test(d.url || "") ? esc(d.url) : "";
     const licencia = /^https?:\/\//.test(d.url_licencia || "")
       ? `<a href="${esc(d.url_licencia)}" target="_blank" rel="noopener noreferrer">${esc(d.licencia)}</a>` : esc(d.licencia);
     return `<tr>
-      <td>${enlace ? `<a class="mencion-titulo" href="${enlace}" target="_blank" rel="noopener noreferrer">${esc(d.nombre)}</a>` : esc(d.nombre)}
+      <td>${href ? `<a class="mencion-titulo" href="${href}" target="_blank" rel="noopener noreferrer">${esc(d.nombre)}</a>` : esc(d.nombre)}
         <span class="motivo">${esc(d.notas || "")}</span></td>
       <td>${esc(d.plataforma)}</td>
       <td>${esc(d.tipo_dato)}<span class="plazo-sub">${esc(d.formato || "")} · ${esc(d.tamano || "")}</span></td>
@@ -821,7 +831,7 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     esc, normalizar, fechaCorta, claveSeveridad, esCritica, diasHasta, plazo, tecnologia,
     listaVulnerabilidades, opcionesTecnologia, aplicarFiltros, ordenar, resumen, markdownAHtml, enLinea,
-    plegar, patronFlexible, resaltar, opcionesFuente, filtrarMenciones, filtrarFuentes, atribuciones,
+    plegar, patronFlexible, resaltar, opcionesFuente, filtrarMenciones, filtrarFuentes, atribuciones, textoPoc,
   };
 }
 if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", iniciar);

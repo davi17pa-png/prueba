@@ -110,6 +110,14 @@ def _badge_plazo(vulnerabilidad):
     return f"{fecha} ({estado.lower()})"
 
 
+def _badge_poc(vulnerabilidad):
+    """Conteo de PoC públicos (PoC-in-GitHub) o "—" si no se consultó."""
+    poc = vulnerabilidad.get("poc_publicos")
+    if not poc:
+        return "—"
+    return f"⚠️ {poc['cantidad']}" if poc.get("cantidad") else "0"
+
+
 def _descripcion(vulnerabilidad, maximo=None):
     """
     Descripción preferida: la de NVD (en español si existe) o, si no hay,
@@ -242,6 +250,16 @@ def _detalle_vulnerabilidad(v, con_activo):
     lineas += [
         f"- **CVSS:** {cvss}",
         f"- **Ransomware:** {v.get('ransomware', 'No reportado')}",
+    ]
+    poc = v.get("poc_publicos")
+    if poc:
+        lineas.append(
+            f"- **PoC públicos:** {poc['cantidad']} repositorios"
+            + (f" (máx. {poc['estrellas_max']} ⭐, última actividad {poc['ultima_actividad']}) · "
+               f"[lista en PoC-in-GitHub]({poc['fuente']})" if poc.get("cantidad") else
+               " · sin pruebas de concepto públicas conocidas")
+        )
+    lineas += [
         f"- **Fecha límite de corrección (CISA):** {_badge_plazo(v)}",
         f"- **Incorporada al KEV:** {v.get('dateAdded', '')}",
         f"- **Descripción:** {_descripcion(v)}",
@@ -268,14 +286,14 @@ def _seccion_inventario(en_inventario):
             "",
         ]
     lineas += [
-        "| CVE | Activo | Criticidad | CVSS | Ransomware | Fecha límite |",
-        "|---|---|---|---|---|---|",
+        "| CVE | Activo | Criticidad | CVSS | Ransomware | PoC públicos | Fecha límite |",
+        "|---|---|---|---|---|---|---|",
     ]
     for v in en_inventario:
         activo = v["activo_afectado"]
         lineas.append(
             f"| **{v['cveID']}** | {activo['id']} · {_celda(activo['producto'])} | "
-            f"{activo['criticidad']} | {_badge_cvss(v)} | {_badge_ransomware(v)} | {_badge_plazo(v)} |"
+            f"{activo['criticidad']} | {_badge_cvss(v)} | {_badge_ransomware(v)} | {_badge_poc(v)} | {_badge_plazo(v)} |"
         )
     lineas.append("")
     for v in en_inventario:
@@ -292,13 +310,13 @@ def _seccion_otras(otras):
         "Vulnerabilidades explotadas activamente que **no** coinciden con nuestro inventario. "
         "Se incluyen como contexto, ordenadas por vínculo con ransomware y fecha límite.",
         "",
-        "| CVE | Fabricante / producto | CVSS | Ransomware | Fecha límite |",
-        "|---|---|---|---|---|",
+        "| CVE | Fabricante / producto | CVSS | Ransomware | PoC públicos | Fecha límite |",
+        "|---|---|---|---|---|---|",
     ]
     for v in otras:
         lineas.append(
             f"| **{v['cveID']}** | {_celda(_nombre_producto(v), 45)} | {_badge_cvss(v)} | "
-            f"{_badge_ransomware(v)} | {_badge_plazo(v)} |"
+            f"{_badge_ransomware(v)} | {_badge_poc(v)} | {_badge_plazo(v)} |"
         )
     lineas += ["", "**Descripciones:**", ""]
     for v in otras:
@@ -456,6 +474,11 @@ def _seccion_notas(contexto):
         "- **Fuentes:** catálogo [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog), "
         "[NVD](https://nvd.nist.gov/) (descripción y CVSS) y, si está configurado, "
         "[abuse.ch ThreatFox](https://threatfox.abuse.ch/).",
+        "- **PoC públicos:** número de repositorios con pruebas de concepto según "
+        "[PoC-in-GitHub](https://github.com/nomi-sec/PoC-in-GitHub) (nomi-sec, CC0-1.0). Un PoC público "
+        "aumenta el riesgo de explotación; no se enlazan ni se descargan exploits.",
+        "- **Datasets y licencias:** ver `fuentes_datasets.yaml` (solo se integran fuentes con licencia "
+        "aprobada).",
         "- **Fecha límite:** plazo de corrección fijado por CISA para las agencias "
         "federales de EE. UU.; se usa como referencia de urgencia.",
         "- **Cruce con el inventario:** por fabricante y nombre de producto. Puede haber "
@@ -543,6 +566,7 @@ def _vulnerabilidad_json(v):
         "referencias": datos.get("referencias") or [],
         "nvd_estado": datos.get("estado"),
         "nvd_error": v.get("nvd_error"),
+        "poc_publicos": v.get("poc_publicos"),
     }
 
 
@@ -570,7 +594,8 @@ def generar_datos_json(contexto):
             "fuentes": ["CISA KEV", "NVD API 2.0"]
             + (["abuse.ch ThreatFox"] if malware.get("estado") == "ok" else [])
             + ([e["nombre"] for e in (contexto.get("osint") or {}).get("estado_fuentes") or []
-                if e.get("estado") == "ok"]),
+                if e.get("estado") == "ok"])
+            + (["PoC-in-GitHub"] if (contexto.get("datasets") or {}).get("estado") == "ok" else []),
             "avisos": contexto.get("avisos") or [],
         },
         "resumen": {
@@ -590,6 +615,7 @@ def generar_datos_json(contexto):
             "familias": malware.get("familias") or [],
         },
         "osint": _osint_json(contexto.get("osint")),
+        "datasets": contexto.get("datasets"),
         "linea_base": (
             [_vulnerabilidad_json(v) for v in linea_base] if linea_base is not None else None
         ),

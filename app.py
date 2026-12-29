@@ -298,6 +298,14 @@ def vulnerabilidades_de(reporte, incluir_linea_base=False):
     return lista
 
 
+def texto_poc(v):
+    """Conteo de PoC públicos (PoC-in-GitHub); "—" si no se consultó (reportes antiguos o línea base)."""
+    poc = v.get("poc_publicos")
+    if not poc:
+        return "—"
+    return f"⚠️ {poc['cantidad']}" if poc.get("cantidad") else "0"
+
+
 def filas_tabla(vulnerabilidades):
     """Filas en español para tablas y exportación CSV."""
     filas = []
@@ -310,6 +318,7 @@ def filas_tabla(vulnerabilidades):
             "Producto": v.get("producto") or "",
             "Criticidad": texto_criticidad(v),
             "Ransomware": "🔴 Sí" if v.get("uso_ransomware") else "No reportado",
+            "PoC públicos": texto_poc(v),
             "Fecha de publicación (KEV)": v.get("fecha_incorporacion_kev") or "",
             "Fecha límite de corrección": v.get("fecha_limite") or "",
             "Estado del plazo": texto_plazo(v),

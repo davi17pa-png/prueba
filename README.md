@@ -8,15 +8,18 @@ El boletín:
 2. Se queda solo con los CVE **nuevos**, que no se reportaron en días anteriores.
 3. Los completa con la descripción y la puntuación **CVSS** de la **[NVD](https://nvd.nist.gov/)**.
 4. Los **cruza con el inventario** de activos y prioriza lo que nos afecta. También marca el uso en **ransomware** y destaca la **fecha límite** de corrección.
-5. Opcionalmente, añade las familias de **malware** más activas según **[abuse.ch ThreatFox](https://threatfox.abuse.ch/)**.
-6. Genera un boletín en Markdown y un archivo de datos en JSON.
+5. Indica cuántas **pruebas de concepto (PoC) públicas** existen para cada CVE, según [PoC-in-GitHub](https://github.com/nomi-sec/PoC-in-GitHub) (CC0-1.0).
+6. Opcionalmente, añade las familias de **malware** más activas según **[abuse.ch ThreatFox](https://threatfox.abuse.ch/)**.
+7. **Monitorea fuentes abiertas (OSINT)**: medios especializados, la comunidad r/netsec y las víctimas recientes de ransomware. Cruza cada mención con KEV, con el inventario y con las palabras clave.
+8. Genera un boletín en Markdown y un archivo de datos en JSON.
 
-El flujo diario solo usa la biblioteca estándar de Python. El **dashboard** opcional necesita Streamlit.
+El flujo diario usa la biblioteca estándar de Python y **PyYAML**, que solo sirve para leer el registro de licencias `fuentes_datasets.yaml`; sin PyYAML, el boletín sale igual pero sin datasets. El **dashboard** opcional necesita Streamlit. No hace falta ninguna clave.
 
 ## Requisitos
 
 - Python 3.12 o superior (probado con 3.12 y 3.14).
-- Acceso a internet hacia `cisa.gov`, `services.nvd.nist.gov` y, si se usa, `threatfox-api.abuse.ch`.
+- `pip install pyyaml`, o `pip install -r requirements-flujo.txt`.
+- Acceso a internet hacia `cisa.gov`, `services.nvd.nist.gov`, `raw.githubusercontent.com` (PoC-in-GitHub), `api.ransomware.live`, los feeds RSS de la sección OSINT y, si se usa, `threatfox-api.abuse.ch`.
 
 ## Ejecución manual
 
@@ -29,13 +32,15 @@ python3 main.py
 El programa muestra el avance paso a paso y, al terminar, la ruta de los archivos generados:
 
 ```
-[1/7] Descargando el catálogo CISA KEV...
-[2/7] Buscando CVE no reportados...
-[3/7] Consultando NVD (descripción y CVSS)...
-[4/7] Cruzando con el inventario y priorizando...
-[5/7] Panorama de malware (abuse.ch)...
-[6/7] Generando boletín y datos...
-[7/7] Actualizando el historial...
+[1/9] Descargando el catálogo CISA KEV...
+[2/9] Buscando CVE no reportados...
+[3/9] Consultando NVD (descripción y CVSS)...
+[4/9] Cruzando con el inventario y priorizando...
+[5/9] PoC públicos por CVE (PoC-in-GitHub)...
+[6/9] Panorama de malware (abuse.ch)...
+[7/9] Monitoreo de fuentes abiertas (OSINT)...
+[8/9] Generando boletín y datos...
+[9/9] Actualizando el historial y las menciones...
 ```
 
 Opciones útiles:
@@ -43,7 +48,10 @@ Opciones útiles:
 | Comando | Qué hace |
 |---|---|
 | `python3 main.py` | Flujo diario completo: genera los reportes y actualiza el historial |
-| `python3 main.py --simulacion` | Genera los reportes **sin** actualizar el historial |
+| `python3 main.py --simulacion` | Genera los reportes **sin** actualizar el historial ni las menciones |
+| `python3 main.py --sin-osint` | Omite el monitoreo de fuentes abiertas |
+| `python3 main.py --sin-datasets` | No consulta los PoC públicos por CVE |
+| `python3 main.py --menciones RUTA` | Usa otro almacén de menciones (por defecto `database/menciones.json`) |
 | `python3 main.py --estado RUTA` | Usa otro archivo de historial (ver "Probar una ejecución inicial") |
 | `python3 main.py --salida CARPETA` | Guarda los reportes en otra carpeta |
 | `python3 main.py --help` | Muestra todas las opciones |
@@ -52,10 +60,10 @@ Si no hay CVE nuevos ese día, el boletín se genera igualmente e indica que no 
 
 ## Dashboard (interfaz gráfica)
 
-Interfaz web oscura, tipo centro de operaciones de seguridad (SOC), con estas secciones: panel principal, vulnerabilidades, inventario tecnológico, análisis de riesgos, ransomware, boletines diarios y exportaciones.
+Interfaz web oscura, tipo centro de operaciones de seguridad (SOC), con estas secciones: panel principal, vulnerabilidades, inventario tecnológico, análisis de riesgos, ransomware, **foros y menciones**, **fuentes y licencias**, boletines diarios y exportaciones.
 
 ```bash
-pip install -r requirements.txt   # instala Streamlit (solo la primera vez)
+pip install -r requirements.txt   # instala Streamlit y PyYAML (solo la primera vez)
 streamlit run app.py
 ```
 
@@ -77,10 +85,15 @@ La carpeta `docs/` contiene un dashboard estático: `index.html`, `styles.css` y
   - panel de detalle al pulsar una fila.
 - **Boletín diario** del análisis seleccionado, con su descarga en `.md`.
 - **Inventario** con el número de vulnerabilidades de cada activo.
+- **Foros y menciones:**
+  - menciones OSINT con filtros por **fuente**, **solo ransomware**, **solo Colombia/Latam**, **solo relacionados con inventario** y un **buscador**;
+  - palabras clave resaltadas;
+  - estado de cada fuente.
+- **Fuentes y licencias:** registro de datasets con licencia, estado y atribuciones.
 
 ### Cómo obtiene los datos
 
-GitHub Pages solo publica `docs/`, así que la web no puede leer directamente `reports/` ni `config/inventario.json`. El comando `python3 -m modules.web` copia los **30 reportes más recientes** y el inventario a `docs/data/`, y crea el índice `docs/data/manifest.json`. La web siempre abre el más reciente y tiene un selector para ver los anteriores.
+GitHub Pages solo publica `docs/`, así que la web no puede leer directamente `reports/` ni `config/inventario.json`. El comando `python3 -m modules.web` copia a `docs/data/` los **30 reportes más recientes**, el inventario, las menciones OSINT (`database/menciones.json`) y las palabras clave. También exporta el registro de licencias a `fuentes.json` y crea el índice `docs/data/manifest.json`. La web siempre abre el más reciente y tiene un selector para ver los anteriores.
 
 `docs/data/` se genera automáticamente y está en `.gitignore`.
 
@@ -110,9 +123,11 @@ En la carpeta **`reports/`**:
   - resumen ejecutivo e indicadores del día;
   - 🚨 **alertas prioritarias** que afectan al inventario, con el detalle de cada una;
   - otras vulnerabilidades explotadas, con el uso en ransomware, el CVSS y la fecha límite;
+  - número de PoC públicos de cada CVE;
   - panorama de malware (opcional);
+  - **Foros y menciones (OSINT)**: menciones destacadas y estado de cada fuente;
   - notas de metodología.
-- **`datos_amenazas_AAAA-MM-DD.json`**: los mismos datos en formato estructurado (`metadatos`, `resumen`, `vulnerabilidades`, `malware`, `linea_base`), listos para alimentar otros sistemas, como un catálogo de incidentes. El campo `metadatos.version_esquema` indica la versión del formato.
+- **`datos_amenazas_AAAA-MM-DD.json`**: los mismos datos en formato estructurado (`metadatos`, `resumen`, `vulnerabilidades` con `poc_publicos`, `malware`, `osint`, `datasets`, `linea_base`), listos para alimentar otros sistemas, como un catálogo de incidentes. El campo `metadatos.version_esquema` indica la versión del formato.
 
 Si se ejecuta más de una vez el mismo día, los archivos nuevos se guardan como `_2`, `_3`… y no sobrescriben los anteriores.
 
@@ -224,6 +239,44 @@ Los activos se definen en `config/inventario.json`:
 - El cruce se hace por **fabricante y nombre de producto**, sin distinguir mayúsculas ni tildes. Por ejemplo, el producto KEV "Windows" se asocia al activo "Windows Server".
 - Es una aproximación: **no compara versiones** y puede no detectar productos que el KEV agrupa como "Multiple Products". Confirme siempre la versión afectada antes de actuar.
 
+## Monitoreo OSINT (Foros y menciones)
+
+En cada ejecución se consultan fuentes abiertas, gratuitas y sin clave. No se consulta la dark web, no se usan credenciales y no se esquivan bloqueos ni términos de uso.
+
+| Fuente | Tipo | Verificación |
+|---|---|---|
+| BleepingComputer, The Hacker News, SecurityWeek (RSS) | Medio especializado | Fuente periodística |
+| Reddit r/netsec (RSS público) | Comunidad | **Sin verificar** |
+| ransomware.live (API pública v2) | Reclamos de grupos de ransomware | **Sin verificar** (lo publica el atacante) |
+| abuse.ch ThreatFox y URLhaus | IOC recientes | Requieren Auth-Key desde 10/2026 y quedan registradas como no disponibles |
+
+- **Por cada mención se guarda:** fecha, fuente, título, resumen corto, enlace, grupo atacante, víctima, sector, país, CVE y tecnologías mencionadas. Se deduplica por enlace normalizado.
+- **No se guardan:** enlaces `.onion`, capturas ni textos de los atacantes. Los dominios de las víctimas se neutralizan (`acme[.]com`).
+- **Etiquetas:** *Relacionado con inventario* (menciona tecnologías del inventario), *Relacionado con KEV* (cita un CVE del catálogo) y *Sin verificar* (comunidad o reclamos).
+- **Si una fuente falla**, pide clave o bloquea, se registra en `logs/osint.log` y en el boletín, y el resto sigue. En Actions el log se publica como artifact.
+- Las menciones de los últimos 14 días se guardan en `database/menciones.json`, con un máximo de 2000.
+
+### Palabras clave
+
+Edite **`config/palabras_clave.json`** con el nombre de la organización, países, sectores, fabricantes y productos. Las coincidencias se resaltan en el boletín y en la pestaña "Foros y menciones". Se buscan como palabra completa, sin distinguir mayúsculas ni tildes.
+
+## Datasets y licencias
+
+**`fuentes_datasets.yaml`** registra los datasets evaluados en Kaggle, Hugging Face y GitHub. Para cada uno guarda la licencia exacta verificada en su página oficial, el uso comercial, la atribución y el estado (*Aprobada*, *Rechazada* o *Pendiente*).
+
+- **Regla estricta:** solo se aprueban MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, CC0-1.0 y CC-BY-4.0 (con atribución). Se rechazan GPL, AGPL, LGPL, CC-BY-NC, CC-BY-SA, licencias propias y licencias no verificables.
+- **Validador:** `python3 -m modules.licencias` falla si una fuente *Aprobada* tiene una licencia no permitida o le falta la atribución. Corre en cada ejecución de Actions antes de publicar.
+- **Reverificar en línea:** `python3 -m modules.licencias --verificar-en-linea` compara el registro con las páginas oficiales, sin claves.
+- **Integración automática:** solo entran al boletín los datasets de GitHub *Aprobados*, livianos (CSV/JSON) y actualizados seguido. Hoy el único es PoC-in-GitHub. Los de Kaggle y Hugging Face quedan como candidatos para clasificación o entrenamiento y no se descargan.
+- Las atribuciones se muestran en la pestaña **"Fuentes y licencias"** de la web y de Streamlit.
+
+## Pruebas
+
+```bash
+python3 -m unittest discover -s tests   # OSINT, licencias y datasets (sin red)
+node --test tests/test_web.js           # funciones de la web (filtros, resaltado, licencias)
+```
+
 ## Estructura del proyecto
 
 ```
@@ -237,7 +290,14 @@ modules/nvd.py          API 2.0 de NVD (descripción, CVSS, referencias)
 modules/analyzer.py     Historial, cruce con inventario, ransomware, plazos y prioridad
 modules/abusech.py      Familias de malware recientes (ThreatFox)
 modules/reporter.py     Boletín Markdown y datos JSON
-database/               Historial de CVE reportados
+modules/osint.py        Monitoreo OSINT (RSS, Reddit, ransomware.live, abuse.ch)
+modules/licencias.py    Validador del registro de licencias
+modules/datasets.py     Integración de datasets aprobados (PoC-in-GitHub)
+config/palabras_clave.json  Palabras clave a resaltar (editable)
+fuentes_datasets.yaml   Registro de datasets y licencias
+tests/                  Pruebas sin red (unittest y node --test)
+database/               Historial de CVE reportados y menciones OSINT
+logs/                   Log del monitoreo OSINT (no se sube al repositorio)
 reports/                Boletines y datos generados
 .github/workflows/      Ejecución diaria en GitHub Actions
 ```

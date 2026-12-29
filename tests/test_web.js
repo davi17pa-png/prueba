@@ -55,3 +55,13 @@ test("fuentes y licencias: filtros y atribuciones", () => {
   assert.deepEqual(nombres(app.atribuciones(registro)), ["CISA", "A"], "solo Aprobadas con texto y fuentes en vivo");
   assert.deepEqual(app.atribuciones(null), []);
 });
+
+test("textoPoc: conteo sin enlazar exploits", () => {
+  assert.equal(app.textoPoc(null), "");
+  assert.equal(app.textoPoc({ cantidad: 0 }), "Sin pruebas de concepto públicas conocidas");
+  const t = app.textoPoc({ cantidad: 3, estrellas_max: 7, ultima_actividad: "2026-12-28",
+    fuente: "https://github.com/nomi-sec/PoC-in-GitHub/blob/master/2026/CVE-2026-1.json" });
+  assert.match(t, /^3 repositorios · máx\. 7 ⭐ · última actividad 28\/12\/2026 · <a /);
+  assert.ok(!app.textoPoc({ cantidad: 1, estrellas_max: 0, fuente: "https://evil.example/x" }).includes("<a"),
+    "solo enlaza a la ficha de nomi-sec");
+});
