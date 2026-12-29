@@ -1,7 +1,7 @@
 {
- "actualizado": "2026-12-29T18:32:51Z",
+ "actualizado": "2026-12-29T19:30:09Z",
  "dias_retencion": 14,
- "total": 175,
+ "total": 189,
  "estado_fuentes": [
   {
    "id": "bleepingcomputer",
@@ -12,7 +12,7 @@
    "mensaje": "",
    "codigo_http": 200,
    "menciones": 15,
-   "duracion_s": 0.07
+   "duracion_s": 0.11
   },
   {
    "id": "thehackernews",
@@ -23,7 +23,7 @@
    "mensaje": "",
    "codigo_http": 200,
    "menciones": 50,
-   "duracion_s": 0.48
+   "duracion_s": 0.43
   },
   {
    "id": "securityweek",
@@ -34,7 +34,7 @@
    "mensaje": "",
    "codigo_http": 200,
    "menciones": 10,
-   "duracion_s": 0.16
+   "duracion_s": 0.1
   },
   {
    "id": "reddit_netsec",
@@ -45,7 +45,7 @@
    "mensaje": "no encontrada (404); Reddit restringe el acceso automatizado a sus feeds (responde 404/429 o pide iniciar sesión); no se intenta esquivar el bloqueo",
    "codigo_http": 404,
    "menciones": 0,
-   "duracion_s": 0.11
+   "duracion_s": 0.13
   },
   {
    "id": "ransomware_live",
@@ -56,7 +56,7 @@
    "mensaje": "",
    "codigo_http": 200,
    "menciones": 100,
-   "duracion_s": 0.73
+   "duracion_s": 2.46
   },
   {
    "id": "threatfox",
@@ -67,7 +67,7 @@
    "mensaje": "requiere clave/Auth-Key; abuse.ch exige un Auth-Key gratuito (https://auth.abuse.ch/) desde el 21/10/2026. La sección de malware del boletín lo usa si se define ABUSECH_AUTH_KEY",
    "codigo_http": 401,
    "menciones": 0,
-   "duracion_s": 0.24
+   "duracion_s": 0.36
   },
   {
    "id": "urlhaus",
@@ -78,10 +78,37 @@
    "mensaje": "requiere clave/Auth-Key; abuse.ch exige un Auth-Key gratuito (https://auth.abuse.ch/) desde el 21/10/2026. La sección de malware del boletín lo usa si se define ABUSECH_AUTH_KEY",
    "codigo_http": 401,
    "menciones": 0,
-   "duracion_s": 0.55
+   "duracion_s": 2.23
   }
  ],
  "menciones": [
+  {
+   "id": "e3cdec87d993fde6",
+   "enlace": "https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-rce-flaw-in-bytedance-ai-agent",
+   "fuente": "BleepingComputer",
+   "fuente_id": "bleepingcomputer",
+   "primera_vez": "2026-12-29",
+   "grupo": "",
+   "victima": "",
+   "sector": "",
+   "pais": "",
+   "es_ransomware": false,
+   "fecha": "2026-12-29T19:17:32Z",
+   "titulo": "Hackers exploit critical RCE flaw in ByteDance AI agent",
+   "resumen": "A critical vulnerability (CVE-2026-81735) in UI-TARS, ByteDance's open-source AI agent project, is being exploited in attacks to execute commands without authentication. [...]",
+   "cves": [
+    "CVE-2026-81735"
+   ],
+   "tecnologias": [],
+   "region_latam": false,
+   "palabras_clave": [],
+   "cves_kev": [],
+   "activos_relacionados": [],
+   "tipo_fuente": "Medio especializado",
+   "verificacion": "Medio especializado",
+   "etiquetas": [],
+   "relevante": false
+  },
   {
    "id": "f2898c1b723e27cf",
    "enlace": "https://www.securityweek.com/google-working-to-identify-hacker-who-stole-gemini-ai-code",
@@ -211,6 +238,357 @@
    "tipo_fuente": "Medio especializado",
    "verificacion": "Medio especializado",
    "etiquetas": [],
+   "relevante": false
+  },
+  {
+   "id": "6cb3b11dca7b218d",
+   "enlace": "https://www.ransomware.live/id/QXB1bnRvIFJlZm9ybWFzQHRoZWdlbnRsZW1lbg==",
+   "fuente": "ransomware.live",
+   "fuente_id": "ransomware_live",
+   "primera_vez": "2026-12-29",
+   "grupo": "thegentlemen",
+   "victima": "Apunto Reformas",
+   "sector": "Other",
+   "pais": "ES",
+   "es_ransomware": true,
+   "fecha": "2026-12-29T15:08:12Z",
+   "titulo": "thegentlemen reclama un ataque a Apunto Reformas",
+   "resumen": "El grupo de ransomware thegentlemen publicó en su sitio de filtraciones a «Apunto Reformas» (Other, ES). Reclamo del atacante, sin verificar.",
+   "cves": [],
+   "tecnologias": [],
+   "region_latam": false,
+   "palabras_clave": [],
+   "cves_kev": [],
+   "activos_relacionados": [],
+   "tipo_fuente": "Reclamos de grupos de ransomware",
+   "verificacion": "Sin verificar",
+   "etiquetas": [
+    "Sin verificar"
+   ],
+   "relevante": false
+  },
+  {
+   "id": "d720a634496c12e1",
+   "enlace": "https://www.ransomware.live/id/QUdCIEluZ2VuaWVyw61hQHRoZWdlbnRsZW1lbg==",
+   "fuente": "ransomware.live",
+   "fuente_id": "ransomware_live",
+   "primera_vez": "2026-12-29",
+   "grupo": "thegentlemen",
+   "victima": "AGB Ingeniería",
+   "sector": "Professional Services",
+   "pais": "ES",
+   "es_ransomware": true,
+   "fecha": "2026-12-29T15:07:52Z",
+   "titulo": "thegentlemen reclama un ataque a AGB Ingeniería",
+   "resumen": "El grupo de ransomware thegentlemen publicó en su sitio de filtraciones a «AGB Ingeniería» (Professional Services, ES). Reclamo del atacante, sin verificar.",
+   "cves": [],
+   "tecnologias": [],
+   "region_latam": false,
+   "palabras_clave": [],
+   "cves_kev": [],
+   "activos_relacionados": [],
+   "tipo_fuente": "Reclamos de grupos de ransomware",
+   "verificacion": "Sin verificar",
+   "etiquetas": [
+    "Sin verificar"
+   ],
+   "relevante": false
+  },
+  {
+   "id": "5dc2c9de85e057be",
+   "enlace": "https://www.ransomware.live/id/VGVhZGl0IE5vcnRoIEFtZXJpY2FAdGhlZ2VudGxlbWVu",
+   "fuente": "ransomware.live",
+   "fuente_id": "ransomware_live",
+   "primera_vez": "2026-12-29",
+   "grupo": "thegentlemen",
+   "victima": "Teadit North America",
+   "sector": "Manufacturing",
+   "pais": "US",
+   "es_ransomware": true,
+   "fecha": "2026-12-29T15:07:31Z",
+   "titulo": "thegentlemen reclama un ataque a Teadit North America",
+   "resumen": "El grupo de ransomware thegentlemen publicó en su sitio de filtraciones a «Teadit North America» (Manufacturing, US). Reclamo del atacante, sin verificar.",
+   "cves": [],
+   "tecnologias": [],
+   "region_latam": false,
+   "palabras_clave": [],
+   "cves_kev": [],
+   "activos_relacionados": [],
+   "tipo_fuente": "Reclamos de grupos de ransomware",
+   "verificacion": "Sin verificar",
+   "etiquetas": [
+    "Sin verificar"
+   ],
+   "relevante": false
+  },
+  {
+   "id": "9d031c4b54974f48",
+   "enlace": "https://www.ransomware.live/id/U2FncmFkYSBGYW3DrWxpYUB0aGVnZW50bGVtZW4=",
+   "fuente": "ransomware.live",
+   "fuente_id": "ransomware_live",
+   "primera_vez": "2026-12-29",
+   "grupo": "thegentlemen",
+   "victima": "Sagrada Família",
+   "sector": "Hospitality",
+   "pais": "ES",
+   "es_ransomware": true,
+   "fecha": "2026-12-29T15:07:10Z",
+   "titulo": "thegentlemen reclama un ataque a Sagrada Família",
+   "resumen": "El grupo de ransomware thegentlemen publicó en su sitio de filtraciones a «Sagrada Família» (Hospitality, ES). Reclamo del atacante, sin verificar.",
+   "cves": [],
+   "tecnologias": [],
+   "region_latam": false,
+   "palabras_clave": [],
+   "cves_kev": [],
+   "activos_relacionados": [],
+   "tipo_fuente": "Reclamos de grupos de ransomware",
+   "verificacion": "Sin verificar",
+   "etiquetas": [
+    "Sin verificar"
+   ],
+   "relevante": false
+  },
+  {
+   "id": "ff00ace992ffbbad",
+   "enlace": "https://www.ransomware.live/id/QWJhY28gU3lzdGVtc0B0aGVnZW50bGVtZW4=",
+   "fuente": "ransomware.live",
+   "fuente_id": "ransomware_live",
+   "primera_vez": "2026-12-29",
+   "grupo": "thegentlemen",
+   "victima": "Abaco Systems",
+   "sector": "Government & Defense",
+   "pais": "US",
+   "es_ransomware": true,
+   "fecha": "2026-12-29T15:06:49Z",
+   "titulo": "thegentlemen reclama un ataque a Abaco Systems",
+   "resumen": "El grupo de ransomware thegentlemen publicó en su sitio de filtraciones a «Abaco Systems» (Government & Defense, US). Reclamo del atacante, sin verificar.",
+   "cves": [],
+   "tecnologias": [],
+   "region_latam": false,
+   "palabras_clave": [],
+   "cves_kev": [],
+   "activos_relacionados": [],
+   "tipo_fuente": "Reclamos de grupos de ransomware",
+   "verificacion": "Sin verificar",
+   "etiquetas": [
+    "Sin verificar"
+   ],
+   "relevante": false
+  },
+  {
+   "id": "1e9155f26e0fa1ec",
+   "enlace": "https://www.ransomware.live/id/YW1zIE9TUkFNQHRoZWdlbnRsZW1lbg==",
+   "fuente": "ransomware.live",
+   "fuente_id": "ransomware_live",
+   "primera_vez": "2026-12-29",
+   "grupo": "thegentlemen",
+   "victima": "ams OSRAM",
+   "sector": "Manufacturing",
+   "pais": "AT",
+   "es_ransomware": true,
+   "fecha": "2026-12-29T15:06:28Z",
+   "titulo": "thegentlemen reclama un ataque a ams OSRAM",
+   "resumen": "El grupo de ransomware thegentlemen publicó en su sitio de filtraciones a «ams OSRAM» (Manufacturing, AT). Reclamo del atacante, sin verificar.",
+   "cves": [],
+   "tecnologias": [],
+   "region_latam": false,
+   "palabras_clave": [],
+   "cves_kev": [],
+   "activos_relacionados": [],
+   "tipo_fuente": "Reclamos de grupos de ransomware",
+   "verificacion": "Sin verificar",
+   "etiquetas": [
+    "Sin verificar"
+   ],
+   "relevante": false
+  },
+  {
+   "id": "dee62431041c0ac6",
+   "enlace": "https://www.ransomware.live/id/VmlzaGF5QHRoZWdlbnRsZW1lbg==",
+   "fuente": "ransomware.live",
+   "fuente_id": "ransomware_live",
+   "primera_vez": "2026-12-29",
+   "grupo": "thegentlemen",
+   "victima": "Vishay",
+   "sector": "Manufacturing",
+   "pais": "US",
+   "es_ransomware": true,
+   "fecha": "2026-12-29T15:06:08Z",
+   "titulo": "thegentlemen reclama un ataque a Vishay",
+   "resumen": "El grupo de ransomware thegentlemen publicó en su sitio de filtraciones a «Vishay» (Manufacturing, US). Reclamo del atacante, sin verificar.",
+   "cves": [],
+   "tecnologias": [],
+   "region_latam": false,
+   "palabras_clave": [],
+   "cves_kev": [],
+   "activos_relacionados": [],
+   "tipo_fuente": "Reclamos de grupos de ransomware",
+   "verificacion": "Sin verificar",
+   "etiquetas": [
+    "Sin verificar"
+   ],
+   "relevante": false
+  },
+  {
+   "id": "6cea42f500a8ee05",
+   "enlace": "https://www.ransomware.live/id/U2lsaWNvbndhcmUgUHJlY2lzaW9uIEluZHVzdHJpZXNAdGhlZ2VudGxlbWVu",
+   "fuente": "ransomware.live",
+   "fuente_id": "ransomware_live",
+   "primera_vez": "2026-12-29",
+   "grupo": "thegentlemen",
+   "victima": "Siliconware Precision Industries",
+   "sector": "Manufacturing",
+   "pais": "TW",
+   "es_ransomware": true,
+   "fecha": "2026-12-29T15:05:47Z",
+   "titulo": "thegentlemen reclama un ataque a Siliconware Precision Industries",
+   "resumen": "El grupo de ransomware thegentlemen publicó en su sitio de filtraciones a «Siliconware Precision Industries» (Manufacturing, TW). Reclamo del atacante, sin verificar.",
+   "cves": [],
+   "tecnologias": [],
+   "region_latam": false,
+   "palabras_clave": [],
+   "cves_kev": [],
+   "activos_relacionados": [],
+   "tipo_fuente": "Reclamos de grupos de ransomware",
+   "verificacion": "Sin verificar",
+   "etiquetas": [
+    "Sin verificar"
+   ],
+   "relevante": false
+  },
+  {
+   "id": "041449cbd27ce625",
+   "enlace": "https://www.ransomware.live/id/QVNFIFRlY2hub2xvZ3kgSG9sZGluZ0B0aGVnZW50bGVtZW4=",
+   "fuente": "ransomware.live",
+   "fuente_id": "ransomware_live",
+   "primera_vez": "2026-12-29",
+   "grupo": "thegentlemen",
+   "victima": "ASE Technology Holding",
+   "sector": "Manufacturing",
+   "pais": "TW",
+   "es_ransomware": true,
+   "fecha": "2026-12-29T15:05:26Z",
+   "titulo": "thegentlemen reclama un ataque a ASE Technology Holding",
+   "resumen": "El grupo de ransomware thegentlemen publicó en su sitio de filtraciones a «ASE Technology Holding» (Manufacturing, TW). Reclamo del atacante, sin verificar.",
+   "cves": [],
+   "tecnologias": [],
+   "region_latam": false,
+   "palabras_clave": [],
+   "cves_kev": [],
+   "activos_relacionados": [],
+   "tipo_fuente": "Reclamos de grupos de ransomware",
+   "verificacion": "Sin verificar",
+   "etiquetas": [
+    "Sin verificar"
+   ],
+   "relevante": false
+  },
+  {
+   "id": "9ee8e86d53e96858",
+   "enlace": "https://www.ransomware.live/id/QW1rb3IgVGVjaG5vbG9neUB0aGVnZW50bGVtZW4=",
+   "fuente": "ransomware.live",
+   "fuente_id": "ransomware_live",
+   "primera_vez": "2026-12-29",
+   "grupo": "thegentlemen",
+   "victima": "Amkor Technology",
+   "sector": "Manufacturing",
+   "pais": "US",
+   "es_ransomware": true,
+   "fecha": "2026-12-29T15:05:05Z",
+   "titulo": "thegentlemen reclama un ataque a Amkor Technology",
+   "resumen": "El grupo de ransomware thegentlemen publicó en su sitio de filtraciones a «Amkor Technology» (Manufacturing, US). Reclamo del atacante, sin verificar.",
+   "cves": [],
+   "tecnologias": [],
+   "region_latam": false,
+   "palabras_clave": [],
+   "cves_kev": [],
+   "activos_relacionados": [],
+   "tipo_fuente": "Reclamos de grupos de ransomware",
+   "verificacion": "Sin verificar",
+   "etiquetas": [
+    "Sin verificar"
+   ],
+   "relevante": false
+  },
+  {
+   "id": "2014d33901b71413",
+   "enlace": "https://www.ransomware.live/id/QWR2YW5jZWQgTWljcm8gRGV2aWNlc0B0aGVnZW50bGVtZW4=",
+   "fuente": "ransomware.live",
+   "fuente_id": "ransomware_live",
+   "primera_vez": "2026-12-29",
+   "grupo": "thegentlemen",
+   "victima": "Advanced Micro Devices",
+   "sector": "Technology",
+   "pais": "US",
+   "es_ransomware": true,
+   "fecha": "2026-12-29T15:04:44Z",
+   "titulo": "thegentlemen reclama un ataque a Advanced Micro Devices",
+   "resumen": "El grupo de ransomware thegentlemen publicó en su sitio de filtraciones a «Advanced Micro Devices» (Technology, US). Reclamo del atacante, sin verificar.",
+   "cves": [],
+   "tecnologias": [],
+   "region_latam": false,
+   "palabras_clave": [],
+   "cves_kev": [],
+   "activos_relacionados": [],
+   "tipo_fuente": "Reclamos de grupos de ransomware",
+   "verificacion": "Sin verificar",
+   "etiquetas": [
+    "Sin verificar"
+   ],
+   "relevante": false
+  },
+  {
+   "id": "a498527235226601",
+   "enlace": "https://www.ransomware.live/id/SUJNQHRoZWdlbnRsZW1lbg==",
+   "fuente": "ransomware.live",
+   "fuente_id": "ransomware_live",
+   "primera_vez": "2026-12-29",
+   "grupo": "thegentlemen",
+   "victima": "IBM",
+   "sector": "Technology",
+   "pais": "US",
+   "es_ransomware": true,
+   "fecha": "2026-12-29T15:04:24Z",
+   "titulo": "thegentlemen reclama un ataque a IBM",
+   "resumen": "El grupo de ransomware thegentlemen publicó en su sitio de filtraciones a «IBM» (Technology, US). Reclamo del atacante, sin verificar.",
+   "cves": [],
+   "tecnologias": [],
+   "region_latam": false,
+   "palabras_clave": [],
+   "cves_kev": [],
+   "activos_relacionados": [],
+   "tipo_fuente": "Reclamos de grupos de ransomware",
+   "verificacion": "Sin verificar",
+   "etiquetas": [
+    "Sin verificar"
+   ],
+   "relevante": false
+  },
+  {
+   "id": "1cc7a57521ccd1f1",
+   "enlace": "https://www.ransomware.live/id/VFNNQ0B0aGVnZW50bGVtZW4=",
+   "fuente": "ransomware.live",
+   "fuente_id": "ransomware_live",
+   "primera_vez": "2026-12-29",
+   "grupo": "thegentlemen",
+   "victima": "TSMC",
+   "sector": "Manufacturing",
+   "pais": "TW",
+   "es_ransomware": true,
+   "fecha": "2026-12-29T15:03:50Z",
+   "titulo": "thegentlemen reclama un ataque a TSMC",
+   "resumen": "El grupo de ransomware thegentlemen publicó en su sitio de filtraciones a «TSMC» (Manufacturing, TW). Reclamo del atacante, sin verificar.",
+   "cves": [],
+   "tecnologias": [],
+   "region_latam": false,
+   "palabras_clave": [],
+   "cves_kev": [],
+   "activos_relacionados": [],
+   "tipo_fuente": "Reclamos de grupos de ransomware",
+   "verificacion": "Sin verificar",
+   "etiquetas": [
+    "Sin verificar"
+   ],
    "relevante": false
   },
   {
