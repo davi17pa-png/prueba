@@ -1,0 +1,4 @@
+# Dependencias del flujo diario (main.py) y del workflow de GitHub Actions.
+# PyYAML solo lee fuentes_datasets.yaml (registro de licencias); sin él, el
+# boletín sale igual pero no integra datasets.
+pyyaml==6.0.3

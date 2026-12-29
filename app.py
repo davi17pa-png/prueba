@@ -35,7 +35,7 @@ from pathlib import Path
 import streamlit as st
 
 import main as flujo_diario
-from modules import abusech, analyzer, cisa, nvd
+from modules import abusech, analyzer, cisa, licencias, nvd
 
 # ---------------------------------------------------------------------------
 # Configuración general
@@ -56,6 +56,7 @@ SECCIONES = {
     "Análisis de riesgos": "🎯",
     "Ransomware": "☠️",
     "Foros y menciones": "📡",
+    "Fuentes y licencias": "⚖️",
     "Boletines diarios": "📰",
     "Exportaciones": "📦",
 }
@@ -1082,6 +1083,74 @@ def pagina_menciones(contexto):
                "por los propios atacantes. Edite las palabras clave en config/palabras_clave.json.")
 
 
+# --------------------------------------------------------------------------
+# Fuentes y licencias (registro fuentes_datasets.yaml)
+# --------------------------------------------------------------------------
+
+def pagina_licencias(contexto):
+    """Registro de datasets evaluados, su licencia, estado y atribuciones."""
+    encabezado("Fuentes y licencias",
+               "Datasets de Kaggle, Hugging Face y GitHub evaluados con regla estricta de licencias.")
+    try:
+        registro = licencias.exportar(licencias.cargar())
+    except licencias.ErrorRegistro as error:
+        sin_datos("No se pudo leer fuentes_datasets.yaml.", str(error))
+        return
+    resumen = registro["resumen"]
+    estados = resumen["por_estado"]
+    columnas = st.columns(4, gap="medium")
+    with columnas[0]:
+        tarjeta("Datasets evaluados", resumen["total"], " · ".join(f"{k}: {v}" for k, v in resumen["por_plataforma"].items()),
+                COLOR["cian"])
+    with columnas[1]:
+        tarjeta("Aprobados", estados["Aprobada"], "licencia permitida y verificada", COLOR["verde"])
+    with columnas[2]:
+        tarjeta("Pendientes", estados["Pendiente"], "falta verificar origen o licencia", COLOR["amarillo"])
+    with columnas[3]:
+        tarjeta("Rechazados", estados["Rechazada"], "licencia no permitida o no verificable", COLOR["rojo"])
+    st.write("")
+    if registro["validacion"]:
+        st.error("La validación de licencias falló:\n\n" + "\n".join(f"- {e}" for e in registro["validacion"]))
+    else:
+        st.success("Validación correcta: ninguna fuente Aprobada tiene una licencia no permitida. "
+                   f"Integradas en el boletín diario: {', '.join(resumen['integradas']) or 'ninguna'}.")
+
+    st.markdown("##### 📜 Atribuciones")
+    vivas = [f for f in registro["fuentes_en_vivo"] if f.get("atribucion")]
+    aprobadas = [d for d in registro["datasets"] if d["estado"] == "Aprobada" and d.get("texto_atribucion")]
+    mostrar_html('<div class="ia-panel"><ul style="margin:0;padding-left:18px;line-height:1.7">' + "".join(
+        f'<li><b>{esc(x.get("nombre"))}</b>: <span style="color:{COLOR["tenue"]}">'
+        f'{esc(x.get("atribucion") or x.get("texto_atribucion"))}</span></li>' for x in vivas + aprobadas) + "</ul></div>")
+
+    st.markdown("##### 🗂️ Datasets evaluados")
+    fila = st.columns(2)
+    plataformas = sorted({d["plataforma"] for d in registro["datasets"]})
+    plataforma = fila[0].selectbox("Plataforma", ["Todas", *plataformas])
+    estado = fila[1].selectbox("Estado", ["Todos", "Aprobada", "Pendiente", "Rechazada"])
+    integracion = {"automatica": "Boletín diario", "en_vivo": "En vivo (API oficial)",
+                   "candidato_entrenamiento": "Candidato (entrenamiento)", "ninguna": "—"}
+    st.dataframe([{
+        "Fuente": d["nombre"],
+        "Plataforma": d["plataforma"],
+        "Tipo de dato": d["tipo_dato"],
+        "Licencia": d["licencia"],
+        "SPDX": d["licencia_spdx"],
+        "Uso comercial": d["uso_comercial"],
+        "Atribución": d["exige_atribucion"],
+        "Estado": d["estado"],
+        "Integración": integracion.get(d["integracion"], d["integracion"]),
+        "Verificada": d["fecha_verificacion"],
+        "Notas": d.get("notas", ""),
+        "URL": d["url"],
+        "URL licencia": d["url_licencia"],
+    } for d in registro["datasets"]
+        if plataforma in ("Todas", d["plataforma"]) and estado in ("Todos", d["estado"])], hide_index=True,
+        column_config={"URL": st.column_config.LinkColumn("URL", display_text="Abrir"),
+                       "URL licencia": st.column_config.LinkColumn("URL licencia", display_text="Licencia")})
+    st.caption("ℹ️ Solo se aprueban MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, CC0-1.0 y CC-BY-4.0 (con atribución). "
+               "Edite fuentes_datasets.yaml y valide con: python3 -m modules.licencias --verificar-en-linea")
+
+
 def pagina_boletines(contexto):
     """Boletines diarios generados por modules/reporter.py."""
     encabezado("Boletines diarios", "Boletines en español generados en reports/ por el flujo diario.")
@@ -1223,6 +1292,7 @@ PAGINAS = {
     "Análisis de riesgos": pagina_riesgos,
     "Ransomware": pagina_ransomware,
     "Foros y menciones": pagina_menciones,
+    "Fuentes y licencias": pagina_licencias,
     "Boletines diarios": pagina_boletines,
     "Exportaciones": pagina_exportaciones,
 }

@@ -38,3 +38,20 @@ test("opcionesFuente: únicas y ordenadas", () => {
   assert.deepEqual(app.opcionesFuente(MENCIONES), ["BleepingComputer", "ransomware.live", "The Hacker News"]);
   assert.deepEqual(app.opcionesFuente(null), []);
 });
+
+test("fuentes y licencias: filtros y atribuciones", () => {
+  const registro = {
+    datasets: [
+      { nombre: "A", plataforma: "GitHub", estado: "Aprobada", texto_atribucion: "A, MIT", url: "https://a" },
+      { nombre: "B", plataforma: "Kaggle", estado: "Rechazada", texto_atribucion: "", url: "https://b" },
+      { nombre: "C", plataforma: "Kaggle", estado: "Aprobada", texto_atribucion: "", url: "https://c" },
+    ],
+    fuentes_en_vivo: [{ nombre: "CISA", atribucion: "Fuente: CISA", url: "https://cisa" }],
+  };
+  const nombres = (l) => l.map((d) => d.nombre);
+  assert.deepEqual(nombres(app.filtrarFuentes(registro.datasets, { plataforma: "Kaggle" })), ["B", "C"]);
+  assert.deepEqual(nombres(app.filtrarFuentes(registro.datasets, { estado: "Aprobada" })), ["A", "C"]);
+  assert.deepEqual(nombres(app.filtrarFuentes(registro.datasets, { plataforma: "todas", estado: "todos" })), ["A", "B", "C"]);
+  assert.deepEqual(nombres(app.atribuciones(registro)), ["CISA", "A"], "solo Aprobadas con texto y fuentes en vivo");
+  assert.deepEqual(app.atribuciones(null), []);
+});

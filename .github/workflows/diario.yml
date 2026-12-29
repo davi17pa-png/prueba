@@ -27,6 +27,7 @@ on:
       - "reports/**"
       - "config/inventario.json"
       - "config/palabras_clave.json"
+      - "fuentes_datasets.yaml"
       - "modules/web.py"
 
 permissions:
@@ -55,14 +56,21 @@ jobs:
         with:
           python-version: "3.12"
 
+      # PyYAML solo se usa para leer fuentes_datasets.yaml (registro de licencias)
+      - name: Instalar dependencias
+        run: pip install -r requirements-flujo.txt
+
+      # Falla si alguna fuente Aprobada tiene una licencia no permitida
+      - name: Validar licencias de fuentes
+        run: python -m modules.licencias
+
       # Pruebas sin red: si fallan no se publica nada
       - name: Pruebas
         run: |
           python -m unittest discover -s tests
           node --test tests/test_web.js
 
-      # Sin dependencias externas: solo biblioteca estándar.
-      # Si una fuente OSINT falla, se registra en logs/osint.log y el boletín sale igual.
+      # Sin claves obligatorias. Si una fuente OSINT falla, se registra en logs/osint.log y el boletín sale igual.
       - name: Generar el boletín
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
@@ -120,6 +128,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements-flujo.txt
+
+      - name: Validar licencias de fuentes
+        run: python -m modules.licencias
 
       - name: Preparar los datos de la web (docs/data/)
         run: python -m modules.web

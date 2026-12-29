@@ -231,6 +231,15 @@ mark { background: rgba(255, 209, 102, .22); color: var(--amarillo); border-radi
 .mini { font-size: .72rem; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--borde-2); color: var(--tenue); white-space: nowrap; }
 .mini.kev { color: var(--cian); border-color: rgba(0, 212, 255, .4); }
 
+/* Fuentes y licencias */
+.subtitulo { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--tenue); margin: 18px 0 8px; }
+.atribuciones { margin: 0 0 8px; padding-left: 18px; color: var(--tenue); font-size: .82rem; line-height: 1.6; }
+.atribuciones strong { color: var(--texto); }
+.ins-aprobada { color: var(--verde); background: rgba(46, 204, 113, .1); }
+.ins-rechazada { color: var(--rojo); background: rgba(255, 77, 94, .1); }
+.ins-pendiente { color: var(--amarillo); background: rgba(255, 209, 102, .1); }
+.motivo { display: block; color: var(--tenue); font-size: .76rem; margin-top: 3px; max-width: 420px; }
+
 /* Pie */
 .pie { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 28px;
   color: var(--tenue); font-size: .75rem; border-top: 1px solid var(--borde); }

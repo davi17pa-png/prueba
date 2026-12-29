@@ -71,6 +71,7 @@
       <button class="pestana" role="tab" aria-selected="false" data-panel="panel-boletin">📰 Boletín diario</button>
       <button class="pestana" role="tab" aria-selected="false" data-panel="panel-inventario">🖥️ Inventario</button>
       <button class="pestana" role="tab" aria-selected="false" data-panel="panel-menciones">📡 Foros y menciones</button>
+      <button class="pestana" role="tab" aria-selected="false" data-panel="panel-fuentes">⚖️ Fuentes y licencias</button>
     </nav>
 
     <!-- 2. Tabla interactiva -->
@@ -162,6 +163,33 @@
         </table>
       </div>
       <p class="nota">Las menciones de comunidad (Reddit) y de ransomware.live están <strong>sin verificar</strong>: ransomware.live recopila reclamos publicados por los propios atacantes. Las palabras clave resaltadas se editan en <code>config/palabras_clave.json</code>.</p>
+    </section>
+
+    <!-- Fuentes y licencias (registro fuentes_datasets.yaml) -->
+    <section id="panel-fuentes" class="panel" role="tabpanel" hidden>
+      <p class="nota" id="resumen-fuentes"></p>
+      <h3 class="subtitulo">Atribuciones</h3>
+      <ul class="atribuciones" id="lista-atribuciones"></ul>
+      <h3 class="subtitulo">Datasets evaluados</h3>
+      <div class="filtros">
+        <label class="control">
+          <span>Plataforma</span>
+          <select id="f-plataforma"><option value="todas">Todas</option></select>
+        </label>
+        <label class="control">
+          <span>Estado</span>
+          <select id="f-estado"><option value="todos">Todos</option><option>Aprobada</option><option>Pendiente</option><option>Rechazada</option></select>
+        </label>
+      </div>
+      <div class="tabla-contenedor">
+        <table class="tabla" id="tabla-fuentes">
+          <thead>
+            <tr><th>Fuente</th><th>Plataforma</th><th>Tipo de dato</th><th>Licencia</th><th>Uso comercial</th><th>Atribución</th><th>Estado</th><th>Integración</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="nota">Solo se aprueban MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, CC0-1.0 y CC-BY-4.0 (esta con atribución). El registro se edita en <code>fuentes_datasets.yaml</code> y lo valida <code>python3 -m modules.licencias</code>.</p>
     </section>
 
     <!-- Inventario vigilado -->

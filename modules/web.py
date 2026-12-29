@@ -12,6 +12,7 @@ crea un índice (manifest.json) que la web lee para saber qué hay disponible:
     docs/data/reportes/boletin_AAAA-MM-DD.md
     docs/data/menciones.json          (monitoreo OSINT, de database/menciones.json)
     docs/data/palabras_clave.json     (de config/palabras_clave.json)
+    docs/data/fuentes.json            (registro de licencias, de fuentes_datasets.yaml)
 
 Uso:
     python3 -m modules.web                 # publica los últimos 30 reportes
@@ -27,6 +28,11 @@ import re
 import shutil
 from datetime import datetime
 from pathlib import Path
+
+try:  # se ejecuta como módulo (python3 -m modules.web) o importado desde la raíz
+    from modules import licencias
+except ImportError:  # pragma: no cover
+    import licencias
 
 RAIZ = Path(__file__).resolve().parent.parent
 CARPETA_REPORTES = RAIZ / "reports"
@@ -89,6 +95,7 @@ def publicar(
     max_reportes=MAX_REPORTES,
     ruta_menciones=RUTA_MENCIONES,
     ruta_palabras_clave=RUTA_PALABRAS_CLAVE,
+    ruta_registro=licencias.RUTA_REGISTRO,
 ):
     """
     Regenera docs/data/ con los últimos reportes y el inventario.
@@ -167,6 +174,16 @@ def publicar(
     if Path(ruta_palabras_clave).exists():
         shutil.copy2(ruta_palabras_clave, temporal / "palabras_clave.json")
         palabras_clave = "palabras_clave.json"
+
+    # Registro de fuentes y licencias (requiere PyYAML; sin él, la web lo indica)
+    fuentes = None
+    try:
+        with open(temporal / "fuentes.json", "w", encoding="utf-8") as archivo:
+            json.dump(licencias.exportar(licencias.cargar(ruta_registro)), archivo, ensure_ascii=False, indent=1)
+        fuentes = "fuentes.json"
+    except licencias.ErrorRegistro as error:
+        (temporal / "fuentes.json").unlink(missing_ok=True)
+        omitidos.append(f"fuentes_datasets.yaml: {error}")
     manifiesto = {
         "version": 1,
         "publicado": datetime.now().isoformat(timespec="seconds"),
@@ -174,6 +191,7 @@ def publicar(
         "reportes": publicados,
         "menciones": menciones,
         "palabras_clave": palabras_clave,
+        "fuentes": fuentes,
         "omitidos": omitidos,
     }
     with open(temporal / "manifest.json", "w", encoding="utf-8") as archivo:

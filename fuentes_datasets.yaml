@@ -1,0 +1,723 @@
+# Registro de fuentes de datos y sus licencias — Investigador de Amenazas
+#
+# Regla estricta de licencias (la aplica `python3 -m modules.licencias`):
+#   Solo pueden estar "Aprobada" las licencias MIT, Apache-2.0, BSD-2-Clause,
+#   BSD-3-Clause, CC0-1.0 y CC-BY-4.0 (esta última, con texto de atribución).
+#   Se rechazan GPL, AGPL, LGPL, CC-BY-NC, CC-BY-SA, licencias propias,
+#   sin licencia o licencia no verificable. No se copia código GPL/AGPL.
+#
+# Cada licencia se verificó en la página oficial de la fuente el día indicado:
+#   GitHub:       API oficial (repos/{owner}/{repo}/license) y archivo LICENSE.
+#   Hugging Face: ficha oficial (API /api/datasets/{id} y tarjeta README).
+#   Kaggle:       página oficial del dataset (campo "license" publicado).
+#   Reverificar:  python3 -m modules.licencias --verificar-en-linea
+#
+# Campo "integracion":
+#   automatica              → se usa en el boletín diario (Fase 3). Solo GitHub,
+#                             Aprobada, liviana, CSV/JSON y actualizada seguido.
+#   en_vivo                 → ya la consume el flujo diario por su API oficial.
+#   candidato_entrenamiento → registrada para clasificación/entrenamiento futuro;
+#                             NO se descarga ni entra al boletín.
+#   ninguna                 → no se integra (motivo en "notas").
+#
+# Nunca se suben datasets al repositorio (es público).
+
+permitidas: [MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, CC0-1.0, CC-BY-4.0]
+
+datasets:
+
+  # ------------------------------------------------------------------ GitHub
+  - nombre: PoC-in-GitHub
+    plataforma: GitHub
+    url: https://github.com/nomi-sec/PoC-in-GitHub
+    tipo_dato: PoC por CVE (metadatos de repositorios públicos con pruebas de concepto)
+    formato: JSON (un archivo por CVE)
+    tamano: "~1 GB en total; cada archivo por CVE pesa pocos KB"
+    actualizacion: diaria
+    licencia: CC0-1.0
+    licencia_spdx: CC0-1.0
+    url_licencia: https://github.com/nomi-sec/PoC-in-GitHub/blob/master/LICENSE
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "no"
+    texto_atribucion: "PoC-in-GitHub, de nomi-sec (https://github.com/nomi-sec/PoC-in-GitHub), dominio público CC0-1.0."
+    estado: Aprobada
+    integracion: automatica
+    notas: Solo se consulta el archivo de cada CVE analizado en el día. Se publica el conteo de PoC, no el código ni los enlaces a exploits.
+
+  - nombre: Known Exploited Vulnerabilities (kev-data)
+    plataforma: GitHub
+    url: https://github.com/cisagov/kev-data
+    tipo_dato: CVE explotados activamente (CISA KEV)
+    formato: JSON / CSV
+    tamano: "~2 MB"
+    actualizacion: diaria
+    licencia: "CC0 1.0 Universal (texto del archivo LICENSE; GitHub lo muestra como NOASSERTION)"
+    licencia_spdx: CC0-1.0
+    url_licencia: https://github.com/cisagov/kev-data/blob/develop/LICENSE
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "no"
+    texto_atribucion: "Catálogo Known Exploited Vulnerabilities de CISA (CC0-1.0). El uso no implica respaldo de CISA ni del DHS."
+    estado: Aprobada
+    integracion: en_vivo
+    notas: El flujo diario ya consume el mismo catálogo desde el feed oficial de CISA (modules/cisa.py).
+
+  - nombre: trickest/cve
+    plataforma: GitHub
+    url: https://github.com/trickest/cve
+    tipo_dato: PoC por CVE
+    formato: Markdown (un archivo por CVE)
+    tamano: "~1 GB"
+    actualizacion: diaria
+    licencia: MIT
+    licencia_spdx: MIT
+    url_licencia: https://github.com/trickest/cve/blob/main/LICENSE
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "sí"
+    texto_atribucion: "trickest/cve, Copyright (c) Trickest (https://github.com/trickest/cve), licencia MIT."
+    estado: Aprobada
+    integracion: ninguna
+    notas: Su formato es Markdown, no CSV/JSON, y repite datos de PoC-in-GitHub.
+
+  - nombre: GitHub Advisory Database
+    plataforma: GitHub
+    url: https://github.com/github/advisory-database
+    tipo_dato: CVE históricos y avisos de seguridad de dependencias (OSV)
+    formato: JSON (OSV)
+    tamano: "~3,6 GB"
+    actualizacion: continua
+    licencia: CC-BY-4.0
+    licencia_spdx: CC-BY-4.0
+    url_licencia: https://github.com/github/advisory-database/blob/main/LICENSE.md
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "sí"
+    texto_atribucion: "GitHub Advisory Database, © GitHub, Inc. (https://github.com/github/advisory-database), licencia CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)."
+    estado: Aprobada
+    integracion: candidato_entrenamiento
+    notas: Es demasiado grande para el boletín diario. Sirve como CVE histórico para clasificación.
+
+  - nombre: nuclei-templates
+    plataforma: GitHub
+    url: https://github.com/projectdiscovery/nuclei-templates
+    tipo_dato: Plantillas de detección por CVE
+    formato: YAML
+    tamano: "~800 MB"
+    actualizacion: diaria
+    licencia: MIT
+    licencia_spdx: MIT
+    url_licencia: https://github.com/projectdiscovery/nuclei-templates/blob/main/LICENSE.md
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "sí"
+    texto_atribucion: "nuclei-templates, Copyright (c) ProjectDiscovery, Inc. (https://github.com/projectdiscovery/nuclei-templates), licencia MIT."
+    estado: Aprobada
+    integracion: ninguna
+    notas: Son plantillas de escaneo activo, no datos. No se descargan ni se ejecutan.
+
+  - nombre: MISP galaxy (ransomware y actores de amenaza)
+    plataforma: GitHub
+    url: https://github.com/MISP/misp-galaxy
+    tipo_dato: Ransomware y actores de amenaza (nombres, alias, referencias)
+    formato: JSON
+    tamano: "clusters/ransomware.json ~4,2 MB; clusters/threat-actor.json ~1,5 MB"
+    actualizacion: semanal
+    licencia: "Doble licencia: CC0 1.0 Universal o BSD 2-Clause (archivo LICENSE.md; GitHub lo muestra como NOASSERTION)"
+    licencia_spdx: CC0-1.0
+    url_licencia: https://github.com/MISP/misp-galaxy/blob/main/LICENSE.md
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "no"
+    texto_atribucion: "MISP galaxy, MISP Project y CIRCL (https://github.com/MISP/misp-galaxy), usada bajo CC0-1.0."
+    estado: Aprobada
+    integracion: candidato_entrenamiento
+    notas: Es útil para normalizar alias de grupos, pero el cluster de ransomware pesa 4,2 MB y no cumple el criterio de dataset liviano.
+
+  - nombre: MISP warninglists
+    plataforma: GitHub
+    url: https://github.com/MISP/misp-warninglists
+    tipo_dato: IOC — listas de falsos positivos conocidos
+    formato: JSON
+    tamano: "~500 MB"
+    actualizacion: semanal
+    licencia: "CC0 1.0 según el README, pero algunas listas conservan su propia licencia (por ejemplo, MIT de X4BNet)"
+    licencia_spdx: NOASSERTION
+    url_licencia: https://github.com/MISP/misp-warninglists#license
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "sí"
+    texto_atribucion: ""
+    estado: Pendiente
+    integracion: ninguna
+    notas: Hay que verificar la licencia de cada lista por separado. Contienen IP y dominios, que no se suben al repositorio.
+
+  - nombre: Phishing.Database
+    plataforma: GitHub
+    url: https://github.com/Phishing-Database/Phishing.Database
+    tipo_dato: Phishing (dominios y URL activos)
+    formato: TXT / listas
+    tamano: "~1,6 GB"
+    actualizacion: diaria
+    licencia: MIT
+    licencia_spdx: MIT
+    url_licencia: https://github.com/Phishing-Database/Phishing.Database/blob/master/LICENSE
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "sí"
+    texto_atribucion: "Phishing.Database, Phishing Database Project (https://github.com/Phishing-Database/Phishing.Database), licencia MIT."
+    estado: Aprobada
+    integracion: ninguna
+    notas: Contiene hostnames y URL maliciosos, que no deben quedar en un repositorio público, y es muy grande.
+
+  - nombre: Maltrail (trails)
+    plataforma: GitHub
+    url: https://github.com/stamparm/maltrail
+    tipo_dato: IOC (dominios, IP y URL maliciosos por familia)
+    formato: TXT / CSV
+    tamano: "~17 MB"
+    actualizacion: diaria
+    licencia: MIT
+    licencia_spdx: MIT
+    url_licencia: https://github.com/stamparm/maltrail/blob/master/LICENSE
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "sí"
+    texto_atribucion: "Maltrail, Copyright (c) Miroslav Stampar (https://github.com/stamparm/maltrail), licencia MIT."
+    estado: Aprobada
+    integracion: ninguna
+    notas: Contiene IP y hostnames, que no se publican en el repositorio. Se podría usar en local para cruzar con logs propios.
+
+  - nombre: cvelistV5
+    plataforma: GitHub
+    url: https://github.com/CVEProject/cvelistV5
+    tipo_dato: CVE históricos (registros oficiales CVE JSON 5)
+    formato: JSON
+    tamano: "~3,7 GB"
+    actualizacion: cada 7 minutos
+    licencia: "CVE Program Terms of Use (términos propios, sin licencia SPDX)"
+    licencia_spdx: LicenseRef-CVE-Terms-of-Use
+    url_licencia: https://www.cve.org/Legal/TermsOfUse
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "sí"
+    texto_atribucion: ""
+    estado: Rechazada
+    integracion: ninguna
+    notas: Tiene términos propios, que no están en la lista permitida. Los datos de CVE llegan igual vía NVD (API oficial).
+
+  - nombre: MITRE ATT&CK (cti)
+    plataforma: GitHub
+    url: https://github.com/mitre/cti
+    tipo_dato: Clasificación de amenazas (técnicas y grupos ATT&CK en STIX)
+    formato: JSON (STIX 2)
+    tamano: "~400 MB"
+    actualizacion: semestral
+    licencia: "Licencia propia de MITRE ATT&CK (GitHub la muestra como NOASSERTION)"
+    licencia_spdx: LicenseRef-MITRE-ATTACK
+    url_licencia: https://github.com/mitre/cti/blob/master/LICENSE.txt
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "sí"
+    texto_atribucion: ""
+    estado: Rechazada
+    integracion: ninguna
+    notas: Es una licencia propia, no está en la lista permitida.
+
+  - nombre: nvd-json-data-feeds
+    plataforma: GitHub
+    url: https://github.com/fkie-cad/nvd-json-data-feeds
+    tipo_dato: CVE históricos (espejo de NVD)
+    formato: JSON
+    tamano: "~4,9 GB"
+    actualizacion: diaria
+    licencia: "Sin licencia declarada"
+    licencia_spdx: NONE
+    url_licencia: https://github.com/fkie-cad/nvd-json-data-feeds
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "no"
+    exige_atribucion: "sí"
+    texto_atribucion: ""
+    estado: Rechazada
+    integracion: ninguna
+    notas: El repositorio no tiene licencia.
+
+  - nombre: ransomwatch
+    plataforma: GitHub
+    url: https://github.com/joshhighet/ransomwatch
+    tipo_dato: Ransomware (publicaciones de sitios de filtración)
+    formato: JSON
+    tamano: "~4,7 GB"
+    actualizacion: "sin actualizar (repositorio archivado)"
+    licencia: Unlicense
+    licencia_spdx: Unlicense
+    url_licencia: https://github.com/joshhighet/ransomwatch/blob/main/LICENSE
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "no"
+    texto_atribucion: ""
+    estado: Rechazada
+    integracion: ninguna
+    notas: La Unlicense no está en la lista permitida. Además, el repositorio está archivado.
+
+  # ------------------------------------------------------------ Hugging Face
+  - nombre: CIRCL vulnerability-attack-techniques
+    plataforma: Hugging Face
+    url: https://huggingface.co/datasets/CIRCL/vulnerability-attack-techniques
+    tipo_dato: Clasificación de amenazas (CVE → técnicas ATT&CK)
+    formato: Parquet
+    tamano: "~5 MB"
+    actualizacion: "ocasional (última: 2026-08-11)"
+    licencia: CC-BY-4.0
+    licencia_spdx: CC-BY-4.0
+    url_licencia: https://creativecommons.org/licenses/by/4.0/
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "sí"
+    texto_atribucion: "«vulnerability-attack-techniques», de CIRCL — Computer Incident Response Center Luxembourg (https://huggingface.co/datasets/CIRCL/vulnerability-attack-techniques), licencia CC BY 4.0."
+    estado: Aprobada
+    integracion: candidato_entrenamiento
+    notas: Candidato para clasificación. Es liviano, pero no aporta datos del día.
+
+  - nombre: CIRCL vulnerability-scores
+    plataforma: Hugging Face
+    url: https://huggingface.co/datasets/CIRCL/vulnerability-scores
+    tipo_dato: CVE históricos con puntuaciones de severidad
+    formato: Parquet
+    tamano: "~26,8 GB"
+    actualizacion: "frecuente (última: 2026-12-16)"
+    licencia: CC-BY-4.0
+    licencia_spdx: CC-BY-4.0
+    url_licencia: https://creativecommons.org/licenses/by/4.0/
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "sí"
+    texto_atribucion: "«vulnerability-scores», de CIRCL — Computer Incident Response Center Luxembourg (https://huggingface.co/datasets/CIRCL/vulnerability-scores), licencia CC BY 4.0."
+    estado: Aprobada
+    integracion: candidato_entrenamiento
+    notas: Es demasiado grande. Queda como candidato para entrenar un estimador de severidad.
+
+  - nombre: CIRCL vulnerability
+    plataforma: Hugging Face
+    url: https://huggingface.co/datasets/CIRCL/vulnerability
+    tipo_dato: CVE históricos (descripciones)
+    formato: Parquet
+    tamano: "~5,6 GB"
+    actualizacion: "ocasional (última: 2025-07-21)"
+    licencia: "No declarada (la tarjeta dice «License: More Information Needed»)"
+    licencia_spdx: NONE
+    url_licencia: https://huggingface.co/datasets/CIRCL/vulnerability
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "no"
+    exige_atribucion: "sí"
+    texto_atribucion: ""
+    estado: Rechazada
+    integracion: ninguna
+    notas: La licencia no es verificable.
+
+  - nombre: cve-and-cwe-dataset-1999-2025
+    plataforma: Hugging Face
+    url: https://huggingface.co/datasets/stasvinokur/cve-and-cwe-dataset-1999-2025
+    tipo_dato: CVE históricos con CWE
+    formato: CSV
+    tamano: "~140 MB"
+    actualizacion: "sin actualizar desde 2025-06-03"
+    licencia: CC0-1.0
+    licencia_spdx: CC0-1.0
+    url_licencia: https://creativecommons.org/publicdomain/zero/1.0/
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "no"
+    texto_atribucion: "«cve-and-cwe-dataset-1999-2025», de stasvinokur (Hugging Face), CC0-1.0."
+    estado: Aprobada
+    integracion: candidato_entrenamiento
+    notas: Candidato para clasificación por CWE. No tiene datos actuales.
+
+  - nombre: cyber-threat-intelligence
+    plataforma: Hugging Face
+    url: https://huggingface.co/datasets/mrmoor/cyber-threat-intelligence
+    tipo_dato: Clasificación de amenazas (entidades en reportes CTI)
+    formato: JSON
+    tamano: "~1 MB"
+    actualizacion: "sin actualizar desde 2025-05-20"
+    licencia: CC-BY-4.0
+    licencia_spdx: CC-BY-4.0
+    url_licencia: https://creativecommons.org/licenses/by/4.0/
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "sí"
+    texto_atribucion: "«cyber-threat-intelligence», de mrmoor (https://huggingface.co/datasets/mrmoor/cyber-threat-intelligence), licencia CC BY 4.0."
+    estado: Aprobada
+    integracion: candidato_entrenamiento
+    notas: Candidato para extraer entidades (grupo, malware, víctima) de las menciones OSINT.
+
+  - nombre: phishing-url
+    plataforma: Hugging Face
+    url: https://huggingface.co/datasets/pirocheto/phishing-url
+    tipo_dato: Phishing (características de URL etiquetadas)
+    formato: CSV / Parquet
+    tamano: "~150 MB"
+    actualizacion: "sin actualizar desde 2024-02-25"
+    licencia: CC-BY-4.0
+    licencia_spdx: CC-BY-4.0
+    url_licencia: https://creativecommons.org/licenses/by/4.0/
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "sí"
+    texto_atribucion: "«phishing-url», de pirocheto (https://huggingface.co/datasets/pirocheto/phishing-url), licencia CC BY 4.0."
+    estado: Aprobada
+    integracion: candidato_entrenamiento
+    notas: Candidato para entrenar un clasificador de URL de phishing. Contiene URL, así que no se sube.
+
+  - nombre: phishing-dataset (ealvaradob)
+    plataforma: Hugging Face
+    url: https://huggingface.co/datasets/ealvaradob/phishing-dataset
+    tipo_dato: Phishing (correos, SMS, URL y HTML)
+    formato: JSON
+    tamano: "~13 GB"
+    actualizacion: "sin actualizar desde 2024-01-31"
+    licencia: "Apache-2.0 declarada, pero compila fuentes de terceros, entre ellas una LGPL-3.0"
+    licencia_spdx: Apache-2.0
+    url_licencia: https://huggingface.co/datasets/ealvaradob/phishing-dataset
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "no"
+    exige_atribucion: "sí"
+    texto_atribucion: ""
+    estado: Rechazada
+    integracion: ninguna
+    notas: Incluye kaggle.com/datasets/subhajournal/phishingemails (LGPL-3.0). La licencia declarada no cubre todo el origen.
+
+  - nombre: phishing-email-dataset (zefang-liu)
+    plataforma: Hugging Face
+    url: https://huggingface.co/datasets/zefang-liu/phishing-email-dataset
+    tipo_dato: Phishing (correos)
+    formato: CSV
+    tamano: "~160 MB"
+    actualizacion: "sin actualizar desde 2024-01-17"
+    licencia: LGPL-3.0
+    licencia_spdx: LGPL-3.0
+    url_licencia: https://www.gnu.org/licenses/lgpl-3.0.html
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "sí"
+    texto_atribucion: ""
+    estado: Rechazada
+    integracion: ninguna
+    notas: Es una licencia copyleft (familia GPL), no permitida.
+
+  - nombre: ransomware-leak-site-victims
+    plataforma: Hugging Face
+    url: https://huggingface.co/datasets/threatcluster/ransomware-leak-site-victims
+    tipo_dato: Ransomware (víctimas publicadas)
+    formato: CSV
+    tamano: "~0,6 MB"
+    actualizacion: frecuente
+    licencia: CC-BY-NC-4.0
+    licencia_spdx: CC-BY-NC-4.0
+    url_licencia: https://creativecommons.org/licenses/by-nc/4.0/
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "no"
+    exige_atribucion: "sí"
+    texto_atribucion: ""
+    estado: Rechazada
+    integracion: ninguna
+    notas: Es no comercial (NC), no permitida. Para víctimas recientes ya se usa en vivo ransomware.live.
+
+  - nombre: ransomware-claims
+    plataforma: Hugging Face
+    url: https://huggingface.co/datasets/agentdatafeed/ransomware-claims
+    tipo_dato: Ransomware (reclamos de grupos)
+    formato: JSON
+    tamano: "<1 MB"
+    actualizacion: frecuente
+    licencia: "CC-BY-4.0 declarada sobre datos derivados de sitios de filtración de terceros"
+    licencia_spdx: CC-BY-4.0
+    url_licencia: https://huggingface.co/datasets/agentdatafeed/ransomware-claims
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "sí"
+    texto_atribucion: ""
+    estado: Pendiente
+    integracion: ninguna
+    notas: Falta verificar la procedencia y el derecho a relicenciar datos de sitios de filtración. Replica lo que ya da ransomware.live.
+
+  - nombre: kevscope-cve-kev-epss-daily
+    plataforma: Hugging Face
+    url: https://huggingface.co/datasets/CyberMax-tools/kevscope-cve-kev-epss-daily
+    tipo_dato: CVE con KEV y EPSS diario
+    formato: Parquet
+    tamano: "~1 GB"
+    actualizacion: diaria
+    licencia: "other (open-mixed-cc0-public-domain-epss-attribution)"
+    licencia_spdx: LicenseRef-other
+    url_licencia: https://huggingface.co/datasets/CyberMax-tools/kevscope-cve-kev-epss-daily
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "no"
+    exige_atribucion: "sí"
+    texto_atribucion: ""
+    estado: Rechazada
+    integracion: ninguna
+    notas: La licencia es mixta y no estándar.
+
+  - nombre: malware-samples (unileon-robotics)
+    plataforma: Hugging Face
+    url: https://huggingface.co/datasets/unileon-robotics/malware-samples
+    tipo_dato: Muestras de malware
+    formato: binarios
+    tamano: "~345 GB"
+    actualizacion: ocasional
+    licencia: CC-BY-NC-SA-4.0
+    licencia_spdx: CC-BY-NC-SA-4.0
+    url_licencia: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "no"
+    exige_atribucion: "sí"
+    texto_atribucion: ""
+    estado: Rechazada
+    integracion: ninguna
+    notas: Es NC-SA, no permitida. Además contiene binarios maliciosos.
+
+  # ------------------------------------------------------------------ Kaggle
+  - nombre: Malicious URLs dataset
+    plataforma: Kaggle
+    url: https://www.kaggle.com/datasets/sid321axn/malicious-urls-dataset
+    tipo_dato: Phishing / IOC (URL etiquetadas como phishing, malware, defacement o benignas)
+    formato: CSV
+    tamano: "~18 MB"
+    actualizacion: "sin actualizar desde 2021-07-23"
+    licencia: "CC0: Public Domain"
+    licencia_spdx: CC0-1.0
+    url_licencia: https://creativecommons.org/publicdomain/zero/1.0/
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "no"
+    texto_atribucion: "«Malicious URLs dataset», de sid321axn (Kaggle), CC0-1.0."
+    estado: Aprobada
+    integracion: candidato_entrenamiento
+    notas: Candidato para entrenar un clasificador de URL. No tiene datos actuales y contiene URL, así que no se sube.
+
+  - nombre: Web page Phishing Detection Dataset
+    plataforma: Kaggle
+    url: https://www.kaggle.com/datasets/shashwatwork/web-page-phishing-detection-dataset
+    tipo_dato: Phishing (características de páginas web)
+    formato: CSV
+    tamano: "~1 MB"
+    actualizacion: "sin actualizar desde 2021-06-27"
+    licencia: "Attribution 4.0 International (CC BY 4.0)"
+    licencia_spdx: CC-BY-4.0
+    url_licencia: https://creativecommons.org/licenses/by/4.0/
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "sí"
+    texto_atribucion: "«Web page Phishing Detection Dataset», de shashwatwork (https://www.kaggle.com/datasets/shashwatwork/web-page-phishing-detection-dataset), licencia CC BY 4.0."
+    estado: Aprobada
+    integracion: candidato_entrenamiento
+    notas: Candidato para clasificación de phishing. Es liviano, pero sin datos actuales.
+
+  - nombre: Ransomware Detection Data Set
+    plataforma: Kaggle
+    url: https://www.kaggle.com/datasets/amdj3dax/ransomware-detection-data-set
+    tipo_dato: Ransomware (características de ejecutables para detección)
+    formato: CSV
+    tamano: "~2 MB"
+    actualizacion: "sin actualizar desde 2022-07-31"
+    licencia: Apache 2.0
+    licencia_spdx: Apache-2.0
+    url_licencia: https://www.apache.org/licenses/LICENSE-2.0
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "sí"
+    texto_atribucion: "«Ransomware Detection Data Set», de amdj3dax (Kaggle), licencia Apache 2.0."
+    estado: Aprobada
+    integracion: candidato_entrenamiento
+    notas: Candidato para clasificación de ransomware. No tiene datos actuales.
+
+  - nombre: CVE - Common Vulnerabilities and Exposures
+    plataforma: Kaggle
+    url: https://www.kaggle.com/datasets/andrewkronser/cve-common-vulnerabilities-and-exposures
+    tipo_dato: CVE históricos
+    formato: CSV
+    tamano: "~9 MB"
+    actualizacion: "sin actualizar desde 2020-03-26"
+    licencia: "CC0: Public Domain"
+    licencia_spdx: CC0-1.0
+    url_licencia: https://creativecommons.org/publicdomain/zero/1.0/
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "no"
+    texto_atribucion: "«CVE - Common Vulnerabilities and Exposures», de andrewkronser (Kaggle), CC0-1.0."
+    estado: Aprobada
+    integracion: candidato_entrenamiento
+    notas: Histórico hasta 2020. Sirve solo para entrenamiento.
+
+  - nombre: Cybersecurity Intrusion Detection Dataset
+    plataforma: Kaggle
+    url: https://www.kaggle.com/datasets/dnkumars/cybersecurity-intrusion-detection-dataset
+    tipo_dato: Clasificación de amenazas (sesiones de red etiquetadas)
+    formato: CSV
+    tamano: "~0,3 MB"
+    actualizacion: "sin actualizar desde 2025-02-10"
+    licencia: MIT
+    licencia_spdx: MIT
+    url_licencia: https://www.mit.edu/~amini/LICENSE.md
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "sí"
+    texto_atribucion: "«Cybersecurity Intrusion Detection Dataset», de dnkumars (Kaggle), licencia MIT."
+    estado: Aprobada
+    integracion: candidato_entrenamiento
+    notas: Candidato para pruebas de clasificación. Los datos parecen sintéticos.
+
+  - nombre: Phishing Email Detection (naserabdullahalam)
+    plataforma: Kaggle
+    url: https://www.kaggle.com/datasets/naserabdullahalam/phishing-email-dataset
+    tipo_dato: Phishing (correos)
+    formato: CSV
+    tamano: "~81 MB"
+    actualizacion: "sin actualizar desde 2024-05-24"
+    licencia: CC BY-SA 4.0
+    licencia_spdx: CC-BY-SA-4.0
+    url_licencia: https://creativecommons.org/licenses/by-sa/4.0/
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "sí"
+    texto_atribucion: ""
+    estado: Rechazada
+    integracion: ninguna
+    notas: Es CC-BY-SA (compartir igual), no permitida.
+
+  - nombre: Phishing Emails (subhajournal)
+    plataforma: Kaggle
+    url: https://www.kaggle.com/datasets/subhajournal/phishingemails
+    tipo_dato: Phishing (correos)
+    formato: CSV
+    tamano: "~19 MB"
+    actualizacion: "sin actualizar desde 2023-07-06"
+    licencia: GNU Lesser General Public License 3.0
+    licencia_spdx: LGPL-3.0
+    url_licencia: http://www.gnu.org/licenses/lgpl-3.0.html
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "sí"
+    texto_atribucion: ""
+    estado: Rechazada
+    integracion: ninguna
+    notas: Es una licencia copyleft (familia GPL), no permitida.
+
+  - nombre: UGRansome
+    plataforma: Kaggle
+    url: https://www.kaggle.com/datasets/nkongolo/ugransome-dataset
+    tipo_dato: Ransomware (tráfico de red etiquetado)
+    formato: CSV
+    tamano: "~3 MB"
+    actualizacion: "2025-08-24"
+    licencia: CC BY-SA 4.0
+    licencia_spdx: CC-BY-SA-4.0
+    url_licencia: https://creativecommons.org/licenses/by-sa/4.0/
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "sí"
+    texto_atribucion: ""
+    estado: Rechazada
+    integracion: ninguna
+    notas: Es CC-BY-SA, no permitida.
+
+  - nombre: Ransomware Attacks (joebeachcapital)
+    plataforma: Kaggle
+    url: https://www.kaggle.com/datasets/joebeachcapital/ransomware-attacks
+    tipo_dato: Ransomware (ataques históricos)
+    formato: CSV
+    tamano: "<1 MB"
+    actualizacion: "sin actualizar desde 2023-08-03"
+    licencia: "Database: Open Database, Contents: Database Contents"
+    licencia_spdx: ODbL-1.0
+    url_licencia: http://opendatacommons.org/licenses/dbcl/1.0/
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "sí"
+    exige_atribucion: "sí"
+    texto_atribucion: ""
+    estado: Rechazada
+    integracion: ninguna
+    notas: ODbL/DbCL no está en la lista permitida (es compartir-igual para bases de datos).
+
+  - nombre: CVE and CWE mapping dataset
+    plataforma: Kaggle
+    url: https://www.kaggle.com/datasets/krooz0/cve-and-cwe-mapping-dataset
+    tipo_dato: CVE históricos con CWE
+    formato: CSV
+    tamano: "~33 MB"
+    actualizacion: "sin actualizar desde 2021-12-31"
+    licencia: CC BY-NC-SA 4.0
+    licencia_spdx: CC-BY-NC-SA-4.0
+    url_licencia: https://creativecommons.org/licenses/by-nc-sa/4.0/
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "no"
+    exige_atribucion: "sí"
+    texto_atribucion: ""
+    estado: Rechazada
+    integracion: ninguna
+    notas: Es NC-SA, no permitida.
+
+  - nombre: UNSW-NB15
+    plataforma: Kaggle
+    url: https://www.kaggle.com/datasets/mrwellsdavid/unsw-nb15
+    tipo_dato: Clasificación de amenazas (tráfico de red)
+    formato: CSV
+    tamano: "~156 MB"
+    actualizacion: "sin actualizar desde 2019-01-29"
+    licencia: Unknown
+    licencia_spdx: NONE
+    url_licencia: https://www.kaggle.com/datasets/mrwellsdavid/unsw-nb15
+    fecha_verificacion: 2026-12-29
+    uso_comercial: "no"
+    exige_atribucion: "sí"
+    texto_atribucion: ""
+    estado: Rechazada
+    integracion: ninguna
+    notas: Kaggle muestra la licencia como "Unknown", así que no es verificable.
+
+# Fuentes en vivo de la Fase 1. No son datasets: se consultan por su canal
+# público oficial (RSS o API), se respetan sus términos y solo se guardan
+# título, resumen corto y enlace, citando siempre la fuente.
+fuentes_en_vivo:
+  - nombre: CISA Known Exploited Vulnerabilities
+    url: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+    uso: Catálogo KEV (base del boletín)
+    condiciones: Dominio público, CC0-1.0
+    atribucion: "Fuente: CISA KEV. El uso no implica respaldo de CISA."
+  - nombre: NIST NVD
+    url: https://nvd.nist.gov/developers
+    uso: Descripción y CVSS de cada CVE
+    condiciones: Uso público con aviso obligatorio
+    atribucion: "This product uses data from the NVD API but is not endorsed or certified by the NVD."
+  - nombre: BleepingComputer
+    url: https://www.bleepingcomputer.com/feed/
+    uso: Noticias (RSS público)
+    condiciones: Feed RSS público; se enlaza al artículo original
+    atribucion: "Titulares y resúmenes © BleepingComputer, con enlace al original."
+  - nombre: The Hacker News
+    url: https://feeds.feedburner.com/TheHackersNews
+    uso: Noticias (RSS público)
+    condiciones: Feed RSS público; se enlaza al artículo original
+    atribucion: "Titulares y resúmenes © The Hacker News, con enlace al original."
+  - nombre: SecurityWeek
+    url: https://www.securityweek.com/feed/
+    uso: Noticias (RSS público)
+    condiciones: Feed RSS público; se enlaza al artículo original
+    atribucion: "Titulares y resúmenes © SecurityWeek, con enlace al original."
+  - nombre: Reddit r/netsec
+    url: https://www.reddit.com/r/netsec/.rss
+    uso: Comunidad (RSS público). Las menciones quedan sin verificar
+    condiciones: Reddit restringe el acceso automatizado; si bloquea, no se esquiva
+    atribucion: "Publicaciones de la comunidad r/netsec en Reddit, con enlace al original."
+  - nombre: ransomware.live
+    url: https://www.ransomware.live/
+    uso: Víctimas recientes de ransomware (API pública v2). Reclamos sin verificar
+    condiciones: API pública sin autenticación, con límite de uso; no se guardan capturas, enlaces .onion ni textos del atacante
+    atribucion: "Datos de víctimas: ransomware.live, de Julien Mousqueton. Reclamos de los atacantes, sin verificar."
+  - nombre: abuse.ch ThreatFox y URLhaus
+    url: https://abuse.ch/
+    uso: IOC recientes. Requieren un Auth-Key gratuito desde octubre de 2026
+    condiciones: Uso conforme a los términos de abuse.ch; los IOC no se publican en el repositorio
+    atribucion: "IOC: abuse.ch (ThreatFox y URLhaus)."

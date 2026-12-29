@@ -332,6 +332,24 @@ function filtrarMenciones(menciones, filtros) {
   });
 }
 
+/* --- Fuentes y licencias ---------------------------------------------------- */
+
+/** Filtra el registro de datasets por plataforma y estado. */
+function filtrarFuentes(datasets, filtros) {
+  return (datasets || []).filter((d) =>
+    (!filtros.plataforma || filtros.plataforma === "todas" || d.plataforma === filtros.plataforma) &&
+    (!filtros.estado || filtros.estado === "todos" || d.estado === filtros.estado));
+}
+
+/** Atribuciones que deben mostrarse: fuentes Aprobadas con texto y fuentes en vivo. */
+function atribuciones(registro) {
+  const datasets = (registro?.datasets || []).filter((d) => d.estado === "Aprobada" && d.texto_atribucion)
+    .map((d) => ({ nombre: d.nombre, texto: d.texto_atribucion, url: d.url }));
+  const vivas = (registro?.fuentes_en_vivo || []).filter((f) => f.atribucion)
+    .map((f) => ({ nombre: f.nombre, texto: f.atribucion, url: f.url }));
+  return vivas.concat(datasets);
+}
+
 /* --------------------------------------------------------------------------
    Interfaz (DOM)
    -------------------------------------------------------------------------- */
@@ -342,6 +360,7 @@ const estado = {
   reporte: null,
   infoReporte: null,
   menciones: null,
+  fuentes: null,
   orden: { columna: "prioridad", asc: true },
   visibles: [],
 };
@@ -555,7 +574,7 @@ function pintarCabecera() {
   }
   if (estado.manifiesto?.publicado) {
     $("#pie-publicado").textContent =
-      `Datos publicados: ${fechaCorta(estado.manifiesto.publicado)} ${estado.manifiesto.publicado.slice(11, 16)} · Fuentes: CISA KEV · NVD · abuse.ch ThreatFox (opcional)`;
+      `Datos publicados: ${fechaCorta(estado.manifiesto.publicado)} ${estado.manifiesto.publicado.slice(11, 16)} · Fuentes: CISA KEV · NVD · OSINT (medios, comunidad, ransomware.live) · PoC-in-GitHub · ver «Fuentes y licencias»`;
   }
 }
 
@@ -626,6 +645,43 @@ function pintarOpcionesFuente() {
     opcionesFuente(estado.menciones?.menciones).map((f) => `<option value="${esc(f)}">${esc(f)}</option>`).join("");
 }
 
+/** Pestaña Fuentes y licencias. */
+function pintarFuentes() {
+  const registro = estado.fuentes;
+  const cuerpo = $("#tabla-fuentes tbody");
+  if (!registro) {
+    $("#resumen-fuentes").textContent = "El registro de licencias no está publicado (se genera desde fuentes_datasets.yaml).";
+    cuerpo.innerHTML = '<tr class="vacia"><td colspan="8">Sin registro de fuentes.</td></tr>';
+    return;
+  }
+  const r = registro.resumen || {};
+  const e = r.por_estado || {};
+  $("#resumen-fuentes").textContent =
+    `${r.total || 0} datasets evaluados: ${e.Aprobada || 0} aprobados, ${e.Pendiente || 0} pendientes, ${e.Rechazada || 0} rechazados. ` +
+    `Integrados en el boletín diario: ${(r.integradas || []).join(", ") || "ninguno"}.` +
+    ((registro.validacion || []).length ? ` ⚠️ La validación tiene ${registro.validacion.length} error(es).` : " Validación de licencias correcta.");
+  $("#lista-atribuciones").innerHTML = atribuciones(registro).map((a) =>
+    `<li><strong>${esc(a.nombre)}</strong>: ${esc(a.texto)}</li>`).join("");
+  const filas = filtrarFuentes(registro.datasets, { plataforma: $("#f-plataforma").value, estado: $("#f-estado").value });
+  const integracion = { automatica: "Boletín diario", en_vivo: "En vivo (API oficial)", candidato_entrenamiento: "Candidato (entrenamiento)", ninguna: "—" };
+  cuerpo.innerHTML = filas.length ? filas.map((d) => {
+    const enlace = /^https:\/\//.test(d.url || "") ? esc(d.url) : "";
+    const licencia = /^https?:\/\//.test(d.url_licencia || "")
+      ? `<a href="${esc(d.url_licencia)}" target="_blank" rel="noopener noreferrer">${esc(d.licencia)}</a>` : esc(d.licencia);
+    return `<tr>
+      <td>${enlace ? `<a class="mencion-titulo" href="${enlace}" target="_blank" rel="noopener noreferrer">${esc(d.nombre)}</a>` : esc(d.nombre)}
+        <span class="motivo">${esc(d.notas || "")}</span></td>
+      <td>${esc(d.plataforma)}</td>
+      <td>${esc(d.tipo_dato)}<span class="plazo-sub">${esc(d.formato || "")} · ${esc(d.tamano || "")}</span></td>
+      <td>${licencia}<span class="plazo-sub">verificada ${esc(fechaCorta(d.fecha_verificacion))}</span></td>
+      <td>${esc(d.uso_comercial)}</td>
+      <td>${esc(d.exige_atribucion)}</td>
+      <td>${insignia(d.estado, `ins-${String(d.estado).toLowerCase()}`)}</td>
+      <td class="tenue">${esc(integracion[d.integracion] || d.integracion)}</td>
+    </tr>`;
+  }).join("") : '<tr class="vacia"><td colspan="8">Ninguna fuente coincide con los filtros.</td></tr>';
+}
+
 /** Carga y muestra un reporte del índice. */
 async function seleccionarReporte(indice) {
   estado.infoReporte = estado.manifiesto.reportes[indice];
@@ -658,6 +714,7 @@ function conectarEventos() {
   $("#selector-reporte").addEventListener("change", (e) => seleccionarReporte(Number(e.target.value)));
   $("#m-texto").addEventListener("input", pintarMenciones);
   for (const id of ["#m-fuente", "#m-ransomware", "#m-latam", "#m-inventario"]) $(id).addEventListener("change", pintarMenciones);
+  for (const id of ["#f-plataforma", "#f-estado"]) $(id).addEventListener("change", pintarFuentes);
 
   document.querySelectorAll("#tabla-vulnerabilidades th[data-orden]").forEach((th) => {
     th.addEventListener("click", () => {
@@ -729,6 +786,15 @@ async function iniciar() {
   pintarEstadoFuentes();
   pintarOpcionesFuente();
   pintarMenciones();
+  // Registro de fuentes y licencias
+  try {
+    estado.fuentes = estado.manifiesto.fuentes ? await descargar(estado.manifiesto.fuentes) : null;
+  } catch {
+    estado.fuentes = null;
+  }
+  const plataformas = [...new Set((estado.fuentes?.datasets || []).map((d) => d.plataforma))].sort();
+  $("#f-plataforma").innerHTML = '<option value="todas">Todas</option>' + plataformas.map((p) => `<option>${esc(p)}</option>`).join("");
+  pintarFuentes();
 
   const reportes = estado.manifiesto.reportes || [];
   const selector = $("#selector-reporte");
@@ -755,7 +821,7 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     esc, normalizar, fechaCorta, claveSeveridad, esCritica, diasHasta, plazo, tecnologia,
     listaVulnerabilidades, opcionesTecnologia, aplicarFiltros, ordenar, resumen, markdownAHtml, enLinea,
-    plegar, patronFlexible, resaltar, opcionesFuente, filtrarMenciones,
+    plegar, patronFlexible, resaltar, opcionesFuente, filtrarMenciones, filtrarFuentes, atribuciones,
   };
 }
 if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", iniciar);

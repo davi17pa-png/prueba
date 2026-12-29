@@ -1,3 +1,5 @@
-# El flujo diario (main.py y modules/) solo usa la biblioteca estándar de Python 3.12+.
+# El flujo diario (main.py y modules/) usa la biblioteca estándar de Python 3.12+
+# y PyYAML para leer fuentes_datasets.yaml (ver requirements-flujo.txt).
 # Streamlit solo es necesario para el dashboard (app.py).
 streamlit>=1.36
+pyyaml>=6.0
