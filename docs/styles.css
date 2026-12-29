@@ -212,6 +212,25 @@ a { color: var(--cian); }
 .campo ul { margin: 4px 0 0; padding-left: 18px; }
 .campo li { margin: 3px 0; word-break: break-all; }
 
+/* Foros y menciones */
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: .76rem;
+  border: 1px solid var(--borde-2); background: var(--panel-2); color: var(--tenue); cursor: help; }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.chip-ok { color: var(--verde); }
+.chip-error { color: var(--rojo); }
+.mencion-titulo { font-weight: 600; color: var(--texto); text-decoration: none; }
+.mencion-titulo:hover { color: var(--cian); text-decoration: underline; }
+.mencion-resumen { display: block; color: var(--tenue); font-size: .8rem; margin-top: 3px; max-width: 520px; }
+mark { background: rgba(255, 209, 102, .22); color: var(--amarillo); border-radius: 3px; padding: 0 2px; }
+.ins-kev { color: var(--cian); background: rgba(0, 212, 255, .08); }
+.ins-inv { color: var(--rojo); background: rgba(255, 77, 94, .1); }
+.ins-sinverif { color: var(--amarillo); }
+.ins-medio { color: var(--verde); }
+.lista-mini { display: flex; gap: 4px; flex-wrap: wrap; }
+.mini { font-size: .72rem; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--borde-2); color: var(--tenue); white-space: nowrap; }
+.mini.kev { color: var(--cian); border-color: rgba(0, 212, 255, .4); }
+
 /* Pie */
 .pie { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 28px;
   color: var(--tenue); font-size: .75rem; border-top: 1px solid var(--borde); }

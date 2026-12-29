@@ -24,7 +24,7 @@ import json
 from pathlib import Path
 
 # Versión del formato del JSON; aumentarla si cambia su estructura
-VERSION_ESQUEMA = "1.0"
+VERSION_ESQUEMA = "1.1"  # 1.1: añade el bloque "osint"
 
 # Carpeta de salida por defecto (reports/ en la raíz del proyecto)
 CARPETA_REPORTES = Path(__file__).resolve().parent.parent / "reports"
@@ -365,6 +365,88 @@ def _seccion_linea_base(linea_base):
     return lineas
 
 
+# Campos de una mención OSINT que se copian al JSON del día
+CAMPOS_MENCION = (
+    "id", "fecha", "fuente", "tipo_fuente", "verificacion", "titulo", "resumen", "enlace",
+    "grupo", "victima", "sector", "pais", "region_latam", "es_ransomware", "cves", "cves_kev",
+    "tecnologias", "palabras_clave", "activos_relacionados", "etiquetas",
+)
+
+# Máximo de menciones destacadas en el boletín (el resto está en la web)
+MAX_MENCIONES_BOLETIN = 15
+
+
+def _prioridad_mencion(m):
+    """Orden de las menciones destacadas: inventario, KEV, palabras clave, Latam."""
+    return (
+        0 if m.get("activos_relacionados") else 1,
+        0 if m.get("cves_kev") else 1,
+        0 if m.get("palabras_clave") else 1,
+        0 if m.get("region_latam") else 1,
+        m.get("fecha") or "",
+    )
+
+
+def _seccion_osint(osint):
+    """Foros y menciones: monitoreo de fuentes abiertas (modules/osint.py)."""
+    lineas = ["## Foros y menciones (OSINT)", ""]
+    if not osint or osint.get("estado") != "ok":
+        motivo = (osint or {}).get("mensaje") or "sin datos"
+        return lineas + [f"_Sección no disponible en esta ejecución: {_celda(motivo)}._", ""]
+
+    estados = osint.get("estado_fuentes") or []
+    nuevas = osint.get("nuevas") or []
+    r = osint.get("resumen") or {}
+    disponibles = sum(1 for e in estados if e.get("estado") == "ok")
+    lineas.append(
+        f"Se revisaron **{len(estados)} fuentes abiertas** ({disponibles} disponibles hoy). "
+        f"Se detectaron **{_plural(len(nuevas), 'mención nueva', 'menciones nuevas')}**: "
+        f"{r.get('nuevas_relacionadas_inventario', 0)} relacionadas con el inventario, "
+        f"{r.get('nuevas_relacionadas_kev', 0)} con vulnerabilidades del KEV, "
+        f"{r.get('nuevas_ransomware', 0)} sobre ransomware y "
+        f"{r.get('nuevas_latam', 0)} sobre Colombia o Latinoamérica."
+    )
+    destacadas = sorted([m for m in nuevas if m.get("relevante")], key=_prioridad_mencion)
+    if destacadas:
+        lineas += [
+            "",
+            "| Fecha | Fuente | Mención | Etiquetas | Coincidencias |",
+            "|---|---|---|---|---|",
+        ]
+        for m in destacadas[:MAX_MENCIONES_BOLETIN]:
+            titulo = _celda(m.get("titulo"), 110).replace("[", "\\[").replace("]", "\\]")
+            etiquetas = list(m.get("etiquetas") or [])
+            if m.get("activos_relacionados"):
+                etiquetas[0:1] = [f"{etiquetas[0]} ({', '.join(m['activos_relacionados'])})"] if etiquetas else []
+            coincidencias = (m.get("palabras_clave") or []) + (m.get("cves_kev") or [])
+            if m.get("region_latam") and m.get("pais") and "Colombia" not in coincidencias:
+                coincidencias.append(f"Latam ({m['pais']})")
+            elif m.get("region_latam") and not m.get("pais"):
+                coincidencias.append("Latam")
+            lineas.append(
+                f"| {(m.get('fecha') or '')[:10]} | {_celda(m.get('fuente'))} | [{titulo}]({m.get('enlace')}) | "
+                f"{_celda(', '.join(etiquetas) or '—')} | {_celda(', '.join(coincidencias) or '—')} |"
+            )
+        if len(destacadas) > MAX_MENCIONES_BOLETIN:
+            lineas.append(f"\n_Y {len(destacadas) - MAX_MENCIONES_BOLETIN} más en la pestaña «Foros y menciones» de la web._")
+    else:
+        lineas += ["", "Ninguna mención nueva coincide con el inventario, el KEV, las palabras clave o Latinoamérica."]
+
+    lineas += ["", "**Estado de las fuentes:**", "", "| Fuente | Tipo | Estado | Detalle |", "|---|---|---|---|"]
+    for e in estados:
+        ok = e.get("estado") == "ok"
+        detalle = f"{e.get('menciones', 0)} menciones" if ok else e.get("mensaje")
+        lineas.append(f"| {_celda(e.get('nombre'))} | {_celda(e.get('categoria'))} | "
+                      f"{'✅ Disponible' if ok else '❌ No disponible'} | {_celda(detalle, 160)} |")
+    lineas += [
+        "",
+        "_Las menciones de comunidad (Reddit) y de ransomware.live son **sin verificar**: ransomware.live "
+        "recopila reclamos publicados por los propios atacantes. Los IOC de abuse.ch no se publican aquí._",
+        "",
+    ]
+    return lineas
+
+
 def _seccion_notas(contexto):
     """Incidencias de la ejecución y notas de metodología."""
     lineas = ["## Notas", ""]
@@ -419,6 +501,7 @@ def generar_boletin_markdown(contexto):
         + _seccion_otras(otras)
         + _seccion_linea_base(contexto.get("linea_base"))
         + _seccion_malware(contexto.get("malware") or {})
+        + _seccion_osint(contexto.get("osint"))
         + _seccion_notas(contexto)
         + ["---", "_Generado automáticamente por Investigador de Amenazas._", ""]
     )
@@ -485,7 +568,9 @@ def generar_datos_json(contexto):
             "primera_ejecucion": bool(contexto.get("primera_ejecucion")),
             "simulacion": bool(contexto.get("simulacion")),
             "fuentes": ["CISA KEV", "NVD API 2.0"]
-            + (["abuse.ch ThreatFox"] if malware.get("estado") == "ok" else []),
+            + (["abuse.ch ThreatFox"] if malware.get("estado") == "ok" else [])
+            + ([e["nombre"] for e in (contexto.get("osint") or {}).get("estado_fuentes") or []
+                if e.get("estado") == "ok"]),
             "avisos": contexto.get("avisos") or [],
         },
         "resumen": {
@@ -504,9 +589,23 @@ def generar_datos_json(contexto):
             "dias": malware.get("dias"),
             "familias": malware.get("familias") or [],
         },
+        "osint": _osint_json(contexto.get("osint")),
         "linea_base": (
             [_vulnerabilidad_json(v) for v in linea_base] if linea_base is not None else None
         ),
+    }
+
+
+def _osint_json(osint):
+    """Bloque OSINT del JSON: estado de las fuentes y menciones nuevas del día."""
+    if not osint:
+        return None
+    return {
+        "estado": osint.get("estado"),
+        "mensaje": osint.get("mensaje"),
+        "estado_fuentes": osint.get("estado_fuentes") or [],
+        "resumen": osint.get("resumen") or {},
+        "menciones_nuevas": [{c: m.get(c) for c in CAMPOS_MENCION} for m in osint.get("nuevas") or []],
     }
 
 

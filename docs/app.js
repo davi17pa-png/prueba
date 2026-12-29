@@ -280,6 +280,58 @@ function markdownAHtml(markdown) {
   return salida.join("\n");
 }
 
+/* --- Foros y menciones (monitoreo OSINT) --------------------------------- */
+
+/** Minúsculas sin tildes, para buscar sin distinguir acentos. */
+function plegar(texto) {
+  return String(texto ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+const VARIANTES = { a: "aáàâä", e: "eéèêë", i: "iíìîï", o: "oóòôö", u: "uúùûü", n: "nñ", c: "cç" };
+
+/** Patrón de expresión regular que acepta el término con o sin tildes. */
+function patronFlexible(termino) {
+  return plegar(termino).split("").map((ch) => {
+    const v = VARIANTES[ch];
+    return v ? `[${v}${v.toUpperCase()}]` : ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }).join("");
+}
+
+/**
+ * Resalta términos en un texto YA escapado. Solo palabras completas y nunca
+ * dentro de una entidad HTML (&amp;, &lt;...).
+ */
+function resaltar(textoEscapado, terminos) {
+  const validos = [...new Set((terminos || []).map((t) => String(t).trim()).filter((t) => t.length >= 2))]
+    .sort((a, b) => b.length - a.length);
+  if (!validos.length) return textoEscapado;
+  const patron = new RegExp(
+    `(?<![&#\\p{L}\\p{N}])(${validos.map((t) => patronFlexible(esc(t))).join("|")})(?![\\p{L}\\p{N};])`, "giu");
+  return textoEscapado.replace(patron, "<mark>$1</mark>");
+}
+
+/** Fuentes presentes en las menciones, ordenadas. */
+function opcionesFuente(menciones) {
+  return [...new Set((menciones || []).map((m) => m.fuente).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
+}
+
+/** Filtros de la pestaña Foros y menciones. */
+function filtrarMenciones(menciones, filtros) {
+  const texto = plegar(filtros.texto || "").trim();
+  return (menciones || []).filter((m) => {
+    if (filtros.fuente && filtros.fuente !== "todas" && m.fuente !== filtros.fuente) return false;
+    if (filtros.soloRansomware && !m.es_ransomware) return false;
+    if (filtros.soloLatam && !m.region_latam) return false;
+    if (filtros.soloInventario && !(m.activos_relacionados || []).length) return false;
+    if (texto) {
+      const campos = plegar([m.titulo, m.resumen, m.grupo, m.victima, m.sector, m.pais,
+        ...(m.cves || []), ...(m.tecnologias || []), ...(m.palabras_clave || [])].join(" "));
+      if (!campos.includes(texto)) return false;
+    }
+    return true;
+  });
+}
+
 /* --------------------------------------------------------------------------
    Interfaz (DOM)
    -------------------------------------------------------------------------- */
@@ -289,6 +341,7 @@ const estado = {
   inventario: null,
   reporte: null,
   infoReporte: null,
+  menciones: null,
   orden: { columna: "prioridad", asc: true },
   visibles: [],
 };
@@ -506,6 +559,73 @@ function pintarCabecera() {
   }
 }
 
+/** Estado de cada fuente OSINT en la última ejecución. */
+function pintarEstadoFuentes() {
+  const fuentes = estado.menciones?.estado_fuentes || [];
+  $("#estado-fuentes").innerHTML = fuentes.map((f) => {
+    const ok = f.estado === "ok";
+    const detalle = ok ? `${f.menciones} menciones` : f.mensaje;
+    return `<span class="chip ${ok ? "chip-ok" : "chip-error"}" title="${esc(detalle)}">${esc(f.nombre)}${ok ? ` · ${esc(f.menciones)}` : " · no disponible"}</span>`;
+  }).join("");
+}
+
+/** Tabla de menciones con filtros. */
+const MAX_FILAS_MENCIONES = 500;
+function pintarMenciones() {
+  const cuerpo = $("#tabla-menciones tbody");
+  if (!estado.menciones) {
+    cuerpo.innerHTML = '<tr class="vacia"><td colspan="7">Todavía no hay menciones publicadas. Se generan con el boletín diario (paso de monitoreo OSINT).</td></tr>';
+    $("#conteo-menciones").textContent = "";
+    return;
+  }
+  const todas = estado.menciones.menciones || [];
+  const filtradas = filtrarMenciones(todas, {
+    texto: $("#m-texto").value,
+    fuente: $("#m-fuente").value,
+    soloRansomware: $("#m-ransomware").checked,
+    soloLatam: $("#m-latam").checked,
+    soloInventario: $("#m-inventario").checked,
+  });
+  const actualizado = estado.menciones.actualizado ? ` · actualizado ${fechaCorta(estado.menciones.actualizado)} ${estado.menciones.actualizado.slice(11, 16)} UTC` : "";
+  $("#conteo-menciones").textContent =
+    `Mostrando ${Math.min(filtradas.length, MAX_FILAS_MENCIONES)} de ${filtradas.length} menciones filtradas ` +
+    `(${todas.length} en la ventana de ${estado.menciones.dias_retencion || 14} días${actualizado}).`;
+  if (!filtradas.length) {
+    cuerpo.innerHTML = '<tr class="vacia"><td colspan="7">Ninguna mención coincide con los filtros.</td></tr>';
+    return;
+  }
+  cuerpo.innerHTML = filtradas.slice(0, MAX_FILAS_MENCIONES).map((m) => {
+    const claves = m.palabras_clave || [];
+    const enlace = /^https?:\/\//.test(m.enlace || "") ? esc(m.enlace) : "";
+    const titulo = resaltar(esc(m.titulo), claves);
+    const verificacion = m.verificacion === "Sin verificar"
+      ? insignia("Sin verificar", "ins-sinverif") : insignia(m.verificacion || "Fuente", "ins-medio");
+    const cves = (m.cves || []).map((c) => `<span class="mini ${(m.cves_kev || []).includes(c) ? "kev" : ""}"${(m.cves_kev || []).includes(c) ? ' title="En CISA KEV"' : ""}>${esc(c)}</span>`);
+    const tecnologias = (m.tecnologias || []).map((x) => `<span class="mini">${resaltar(esc(x), claves)}</span>`);
+    const etiquetas = (m.etiquetas || []).map((e) => {
+      if (e === "Relacionado con inventario") return insignia(`Inventario · ${(m.activos_relacionados || []).join(", ")}`, "ins-inv");
+      if (e === "Relacionado con KEV") return insignia("KEV", "ins-kev");
+      return "";
+    }).join(" ");
+    return `<tr>
+      <td class="tenue">${esc(fechaCorta(m.fecha))}<span class="plazo-sub">${esc(String(m.fecha || "").slice(11, 16))}</span></td>
+      <td>${esc(m.fuente)}<br>${verificacion}</td>
+      <td>${enlace ? `<a class="mencion-titulo" href="${enlace}" target="_blank" rel="noopener noreferrer">${titulo}</a>` : titulo}
+        <span class="mencion-resumen">${resaltar(esc(m.resumen), claves)}</span></td>
+      <td>${m.grupo ? `<strong>${esc(m.grupo)}</strong>` : '<span class="tenue">—</span>'}${m.victima ? `<br>${resaltar(esc(m.victima), claves)}` : ""}</td>
+      <td>${m.pais ? esc(m.pais) : '<span class="tenue">—</span>'}${m.region_latam ? " 🌎" : ""}${m.sector ? `<br><span class="tenue">${resaltar(esc(m.sector), claves)}</span>` : ""}</td>
+      <td><div class="lista-mini">${cves.concat(tecnologias).join("") || '<span class="tenue">—</span>'}</div></td>
+      <td>${etiquetas}${m.es_ransomware ? ` ${insignia("Ransomware", "ins-ransomware")}` : ""}</td>
+    </tr>`;
+  }).join("");
+}
+
+/** Opciones del filtro de fuentes. */
+function pintarOpcionesFuente() {
+  $("#m-fuente").innerHTML = '<option value="todas">Todas</option>' +
+    opcionesFuente(estado.menciones?.menciones).map((f) => `<option value="${esc(f)}">${esc(f)}</option>`).join("");
+}
+
 /** Carga y muestra un reporte del índice. */
 async function seleccionarReporte(indice) {
   estado.infoReporte = estado.manifiesto.reportes[indice];
@@ -536,6 +656,8 @@ function conectarEventos() {
   for (const id of ["#f-texto"]) $(id).addEventListener("input", pintarTabla);
   for (const id of ["#f-severidad", "#f-tecnologia", "#f-inventario", "#f-linea-base"]) $(id).addEventListener("change", pintarTabla);
   $("#selector-reporte").addEventListener("change", (e) => seleccionarReporte(Number(e.target.value)));
+  $("#m-texto").addEventListener("input", pintarMenciones);
+  for (const id of ["#m-fuente", "#m-ransomware", "#m-latam", "#m-inventario"]) $(id).addEventListener("change", pintarMenciones);
 
   document.querySelectorAll("#tabla-vulnerabilidades th[data-orden]").forEach((th) => {
     th.addEventListener("click", () => {
@@ -573,6 +695,7 @@ async function iniciar() {
   pintarTarjetas();
   pintarTabla();
   pintarInventario();
+  pintarMenciones();
 
   if (location.protocol === "file:") {
     mostrarSinDatos("Abra la web con un servidor web.",
@@ -597,6 +720,15 @@ async function iniciar() {
   } catch {
     estado.inventario = null;
   }
+  // Menciones OSINT: independientes del análisis seleccionado (ventana de varios días)
+  try {
+    estado.menciones = estado.manifiesto.menciones ? await descargar(estado.manifiesto.menciones) : null;
+  } catch {
+    estado.menciones = null;
+  }
+  pintarEstadoFuentes();
+  pintarOpcionesFuente();
+  pintarMenciones();
 
   const reportes = estado.manifiesto.reportes || [];
   const selector = $("#selector-reporte");
@@ -623,6 +755,7 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     esc, normalizar, fechaCorta, claveSeveridad, esCritica, diasHasta, plazo, tecnologia,
     listaVulnerabilidades, opcionesTecnologia, aplicarFiltros, ordenar, resumen, markdownAHtml, enLinea,
+    plegar, patronFlexible, resaltar, opcionesFuente, filtrarMenciones,
   };
 }
 if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", iniciar);

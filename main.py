@@ -12,14 +12,18 @@ Pasos:
        y ordena por prioridad (modules/analyzer.py).
     5. Opcional: familias de malware de abuse.ch ThreatFox, solo si existe la
        variable de entorno ABUSECH_AUTH_KEY (modules/abusech.py).
-    6. Genera el boletín en Markdown y los datos en JSON en reports/
+    6. Monitoreo OSINT de fuentes abiertas (medios, comunidad, ransomware.live
+       e IOC de abuse.ch) cruzado con KEV, inventario y palabras clave
+       (modules/osint.py). Si una fuente falla, se registra y se sigue.
+    7. Genera el boletín en Markdown y los datos en JSON en reports/
        (modules/reporter.py).
-    7. Actualiza el historial, solo después de generar los reportes, para no
-       perder CVE si algo falla antes.
+    8. Actualiza el historial y el almacén de menciones, solo después de
+       generar los reportes, para no perder datos si algo falla antes.
 
 Uso:
     python3 main.py                 # ejecución normal
-    python3 main.py --simulacion    # no modifica el historial
+    python3 main.py --simulacion    # no modifica el historial ni las menciones
+    python3 main.py --sin-osint     # omite el monitoreo de fuentes abiertas
     python3 main.py --help          # todas las opciones
 
 Variables de entorno opcionales:
@@ -35,13 +39,14 @@ import sys
 from datetime import date, datetime
 from pathlib import Path
 
-from modules import abusech, analyzer, cisa, nvd, reporter
+from modules import abusech, analyzer, cisa, nvd, osint, reporter
 
 RAIZ = Path(__file__).resolve().parent
 
 # Rutas del proyecto
 RUTA_INVENTARIO = RAIZ / "config" / "inventario.json"
 RUTA_ESTADO = RAIZ / "database" / "estado_procesados.json"
+RUTA_MENCIONES = RAIZ / "database" / "menciones.json"
 CARPETA_REPORTES = RAIZ / "reports"
 
 # CVE que se analizan en la primera ejecución (sin historial previo)
@@ -58,7 +63,7 @@ DIAS_MALWARE = 1
 
 def _paso(numero, texto):
     """Muestra el avance del flujo por pantalla."""
-    print(f"[{numero}/7] {texto}", flush=True)
+    print(f"[{numero}/8] {texto}", flush=True)
 
 
 def _nombre_organizacion(ruta_inventario):
@@ -94,12 +99,43 @@ def _consultar_malware(avisos):
         return {"estado": "error", "mensaje": str(error), "dias": DIAS_MALWARE, "familias": []}
 
 
+def _monitorear_osint(activo, catalogo, activos, ruta_menciones, simulacion, avisos):
+    """
+    Ejecuta modules/osint.py sin poder interrumpir el boletín.
+
+    El almacén de menciones se guarda en el paso 8 (tras los reportes), así
+    que aquí siempre se llama con guardar=False.
+    """
+    if not activo:
+        print("      Omitido (--sin-osint).")
+        return {"estado": "omitido", "mensaje": "monitoreo OSINT desactivado en esta ejecución"}
+    try:
+        resultado = osint.monitorear(catalogo, activos, ruta_almacen=ruta_menciones, guardar=False)
+    except Exception as error:  # El monitoreo es complementario: nunca detiene el boletín
+        print(f"      No disponible: {error!r}")
+        avisos.append(f"Monitoreo OSINT no disponible: {error!r}")
+        return {"estado": "error", "mensaje": repr(error)}
+    for fuente in resultado["estado_fuentes"]:
+        detalle = f"{fuente['menciones']} menciones" if fuente["estado"] == "ok" else fuente["mensaje"]
+        print(f"      [{'OK' if fuente['estado'] == 'ok' else 'FALLO'}] {fuente['nombre']}: {detalle}")
+    fallidas = [f["nombre"] for f in resultado["estado_fuentes"] if f["estado"] != "ok"]
+    if fallidas:
+        avisos.append(f"Fuentes OSINT no disponibles hoy: {', '.join(fallidas)} (detalle en logs/osint.log).")
+    resumen = resultado["resumen"]
+    print(f"      {resumen['menciones_nuevas']} menciones nuevas; "
+          f"{resumen['nuevas_relacionadas_inventario']} relacionadas con el inventario, "
+          f"{resumen['nuevas_relacionadas_kev']} con KEV.")
+    return dict(resultado, estado="ok")
+
+
 def ejecutar(
     simulacion=False,
     carpeta_salida=CARPETA_REPORTES,
     ruta_estado=RUTA_ESTADO,
     ruta_inventario=RUTA_INVENTARIO,
     max_consultas_nvd=MAX_CONSULTAS_NVD,
+    ruta_menciones=RUTA_MENCIONES,
+    con_osint=True,
 ):
     """
     Ejecuta el flujo diario completo.
@@ -110,6 +146,8 @@ def ejecutar(
         ruta_estado (Path): Historial de CVE ya reportados.
         ruta_inventario (Path): Inventario de activos.
         max_consultas_nvd (int): Máximo de CVE consultados en NVD.
+        ruta_menciones (Path): Almacén de menciones OSINT.
+        con_osint (bool): Si es False, se omite el monitoreo de fuentes abiertas.
 
     Returns:
         tuple[Path, Path]: Rutas del boletín y del archivo de datos.
@@ -186,8 +224,12 @@ def ejecutar(
     _paso(5, "Panorama de malware (abuse.ch)...")
     malware = _consultar_malware(avisos)
 
-    # 6. Reportes
-    _paso(6, "Generando boletín y datos...")
+    # 6. Monitoreo OSINT (nunca detiene el boletín)
+    _paso(6, "Monitoreo de fuentes abiertas (OSINT)...")
+    resultado_osint = _monitorear_osint(con_osint, catalogo, activos, ruta_menciones, simulacion, avisos)
+
+    # 7. Reportes
+    _paso(7, "Generando boletín y datos...")
     contexto = {
         "fecha": hoy,
         "generado": datetime.now(),
@@ -198,6 +240,7 @@ def ejecutar(
         "nuevas_detectadas": nuevas_detectadas,
         "vulnerabilidades": analizadas,
         "malware": malware,
+        "osint": resultado_osint,
         "linea_base": linea_base,
         "avisos": avisos,
     }
@@ -205,11 +248,14 @@ def ejecutar(
     print(f"      Boletín: {ruta_md}")
     print(f"      Datos:   {ruta_json}")
 
-    # 7. Historial: solo tras generar los reportes
+    # 8. Historial: solo tras generar los reportes
     if simulacion:
-        _paso(7, "Modo simulación: el historial no se modifica.")
+        _paso(8, "Modo simulación: el historial y las menciones no se modifican.")
     else:
-        _paso(7, "Actualizando el historial...")
+        _paso(8, "Actualizando el historial y las menciones...")
+        if resultado_osint and resultado_osint.get("estado") == "ok":
+            osint.guardar_almacen(resultado_osint["menciones"], resultado_osint["estado_fuentes"], ruta_menciones)
+            print(f"      {len(resultado_osint['menciones'])} menciones en {ruta_menciones}.")
         # En la primera ejecución se registra todo el catálogo como conocido;
         # después, solo los CVE incluidos en este boletín
         procesados = catalogo if primera_ejecucion else nuevas
@@ -239,6 +285,14 @@ def main():
         "--max-nvd", type=int, default=MAX_CONSULTAS_NVD,
         help=f"máximo de CVE consultados en NVD por ejecución (por defecto: {MAX_CONSULTAS_NVD})",
     )
+    parser.add_argument(
+        "--sin-osint", action="store_true",
+        help="omite el monitoreo de fuentes abiertas (medios, Reddit, ransomware.live, abuse.ch)",
+    )
+    parser.add_argument(
+        "--menciones", type=Path, default=RUTA_MENCIONES,
+        help="almacén de menciones OSINT (por defecto: database/menciones.json)",
+    )
     argumentos = parser.parse_args()
 
     logging.basicConfig(level=logging.WARNING, format="Aviso: %(message)s")
@@ -250,6 +304,8 @@ def main():
             carpeta_salida=argumentos.salida,
             ruta_estado=argumentos.estado,
             max_consultas_nvd=argumentos.max_nvd,
+            ruta_menciones=argumentos.menciones,
+            con_osint=not argumentos.sin_osint,
         )
     except (cisa.ErrorCISA, analyzer.ErrorAnalisis) as error:
         print(f"\nError: {error}", file=sys.stderr)

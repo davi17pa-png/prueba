@@ -1,7 +1,9 @@
 # Boletín diario del Investigador de Amenazas y publicación del dashboard web.
 #
 # 1. "boletin": una vez al día (o a mano) genera el boletín y guarda en el
-#    repositorio el reporte y el historial de CVE (para no repetirlos mañana).
+#    repositorio el reporte, el historial de CVE (para no repetirlos mañana) y
+#    las menciones OSINT de los últimos 14 días (database/menciones.json).
+#    No necesita claves: NVD_API_KEY y ABUSECH_AUTH_KEY son opcionales.
 # 2. "web": publica el dashboard de docs/ en GitHub Pages con los últimos
 #    reportes. Se ejecuta siempre después del boletín y también, sin generar
 #    boletín, cuando cambian la web, el inventario o los reportes.
@@ -24,6 +26,7 @@ on:
       - "docs/**"
       - "reports/**"
       - "config/inventario.json"
+      - "config/palabras_clave.json"
       - "modules/web.py"
 
 permissions:
@@ -52,7 +55,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      # Sin dependencias externas: solo biblioteca estándar
+      # Pruebas sin red: si fallan no se publica nada
+      - name: Pruebas
+        run: |
+          python -m unittest discover -s tests
+          node --test tests/test_web.js
+
+      # Sin dependencias externas: solo biblioteca estándar.
+      # Si una fuente OSINT falla, se registra en logs/osint.log y el boletín sale igual.
       - name: Generar el boletín
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
@@ -66,11 +76,21 @@ jobs:
           path: reports/
           retention-days: 30
 
+      # Registro de fuentes OSINT (qué falló y por qué); no se guarda en el repositorio
+      - name: Publicar el registro OSINT como artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: registro-osint-${{ github.run_number }}
+          path: logs/
+          retention-days: 14
+          if-no-files-found: ignore
+
       - name: Guardar boletín e historial en el repositorio
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reports/ database/estado_procesados.json
+          git add reports/ database/estado_procesados.json database/menciones.json
           if git diff --cached --quiet; then
             echo "Sin cambios que guardar."
           else

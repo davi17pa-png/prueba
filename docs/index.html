@@ -70,6 +70,7 @@
       <button class="pestana activa" role="tab" aria-selected="true" data-panel="panel-vulnerabilidades">🛡️ Vulnerabilidades</button>
       <button class="pestana" role="tab" aria-selected="false" data-panel="panel-boletin">📰 Boletín diario</button>
       <button class="pestana" role="tab" aria-selected="false" data-panel="panel-inventario">🖥️ Inventario</button>
+      <button class="pestana" role="tab" aria-selected="false" data-panel="panel-menciones">📡 Foros y menciones</button>
     </nav>
 
     <!-- 2. Tabla interactiva -->
@@ -133,6 +134,34 @@
         <a id="boletin-descarga" class="boton" download hidden>⬇ Descargar .md</a>
       </div>
       <article id="boletin" class="boletin"></article>
+    </section>
+
+    <!-- Foros y menciones (monitoreo OSINT de fuentes abiertas) -->
+    <section id="panel-menciones" class="panel" role="tabpanel" hidden>
+      <div id="estado-fuentes" class="chips" aria-label="Estado de las fuentes"></div>
+      <div class="filtros">
+        <label class="control control-busqueda">
+          <span>Buscar</span>
+          <input id="m-texto" type="search" placeholder="Título, grupo, víctima, CVE o tecnología" autocomplete="off">
+        </label>
+        <label class="control">
+          <span>Fuente</span>
+          <select id="m-fuente"><option value="todas">Todas</option></select>
+        </label>
+        <label class="interruptor"><input id="m-ransomware" type="checkbox"><span>Solo ransomware</span></label>
+        <label class="interruptor"><input id="m-latam" type="checkbox"><span>Solo Colombia/Latam</span></label>
+        <label class="interruptor"><input id="m-inventario" type="checkbox"><span>Solo relacionados con inventario</span></label>
+      </div>
+      <p class="nota" id="conteo-menciones"></p>
+      <div class="tabla-contenedor">
+        <table class="tabla" id="tabla-menciones">
+          <thead>
+            <tr><th>Fecha</th><th>Fuente</th><th>Mención</th><th>Grupo / víctima</th><th>País · sector</th><th>CVE y tecnologías</th><th>Etiquetas</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="nota">Las menciones de comunidad (Reddit) y de ransomware.live están <strong>sin verificar</strong>: ransomware.live recopila reclamos publicados por los propios atacantes. Las palabras clave resaltadas se editan en <code>config/palabras_clave.json</code>.</p>
     </section>
 
     <!-- Inventario vigilado -->

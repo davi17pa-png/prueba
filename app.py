@@ -28,6 +28,7 @@ import json
 import os
 import re
 import time
+import unicodedata
 from datetime import date, datetime
 from pathlib import Path
 
@@ -43,6 +44,7 @@ from modules import abusech, analyzer, cisa, nvd
 RAIZ = Path(__file__).resolve().parent
 RUTA_INVENTARIO = RAIZ / "config" / "inventario.json"
 RUTA_HISTORIAL = RAIZ / "database" / "estado_procesados.json"
+RUTA_MENCIONES = RAIZ / "database" / "menciones.json"
 CARPETA_REPORTES = RAIZ / "reports"
 CARPETA_EXPORTACIONES = RAIZ / "exports"
 
@@ -53,6 +55,7 @@ SECCIONES = {
     "Inventario tecnológico": "🖥️",
     "Análisis de riesgos": "🎯",
     "Ransomware": "☠️",
+    "Foros y menciones": "📡",
     "Boletines diarios": "📰",
     "Exportaciones": "📦",
 }
@@ -427,6 +430,10 @@ def aplicar_estilos():
 .ia-alerta {{ border-left:3px solid var(--acento); background:#0d1628; border-radius:8px; padding:9px 12px; margin-bottom:8px; }}
 .ia-alerta .cve {{ font-family: ui-monospace, Menlo, Consolas, monospace; font-weight:700; color:{c['texto']}; }}
 .ia-alerta .meta {{ color:{c['tenue']}; font-size:.8rem; }}
+.ia-mencion {{ padding:10px 14px; margin-bottom:8px; }}
+.ia-mencion-meta {{ color:{c['tenue']}; font-size:.76rem; }}
+.ia-mencion-resumen {{ color:{c['tenue']}; font-size:.84rem; line-height:1.45; }}
+mark {{ background:rgba(255,209,102,.22); color:{c['amarillo']}; border-radius:3px; padding:0 2px; }}
 .ia-vacio {{ border:1px dashed #2a3b5e; border-radius:12px; padding:24px; text-align:center; color:{c['tenue']};
   background:rgba(17,26,46,.5); margin-bottom:14px; }}
 .ia-vacio b {{ color:{c['texto']}; }}
@@ -917,6 +924,164 @@ def pagina_ransomware(contexto):
         } for f in familias], hide_index=True)
 
 
+# --------------------------------------------------------------------------
+# Foros y menciones (monitoreo OSINT de fuentes abiertas)
+# --------------------------------------------------------------------------
+
+def cargar_menciones():
+    """Almacén de menciones OSINT (database/menciones.json) o None si no existe."""
+    if not RUTA_MENCIONES.exists():
+        return None
+    try:
+        datos = _leer_json_cacheado(str(RUTA_MENCIONES), RUTA_MENCIONES.stat().st_mtime)
+    except (OSError, ValueError):
+        return None
+    return datos if isinstance(datos, dict) and isinstance(datos.get("menciones"), list) else None
+
+
+def _plegar(texto):
+    """Minúsculas sin tildes conservando la longitud (un carácter por carácter)."""
+    return "".join((unicodedata.normalize("NFD", c)[0].lower()[:1] or c) for c in str(texto))
+
+
+def resaltar(texto, terminos):
+    """Escapa el texto y marca con <mark> las palabras clave (palabra completa, sin tildes)."""
+    texto = str(texto or "")
+    validos = sorted({_plegar(t.strip()) for t in terminos or [] if len(str(t).strip()) >= 2}, key=len, reverse=True)
+    if not validos:
+        return esc(texto)
+    patron = re.compile(r"(?<!\w)(" + "|".join(re.escape(t) for t in validos) + r")(?!\w)")
+    salida, inicio = [], 0
+    for m in patron.finditer(_plegar(texto)):
+        salida.append(esc(texto[inicio:m.start()]))
+        salida.append(f"<mark>{esc(texto[m.start():m.end()])}</mark>")
+        inicio = m.end()
+    salida.append(esc(texto[inicio:]))
+    return "".join(salida)
+
+
+def filtrar_menciones(menciones, fuente="Todas", solo_ransomware=False, solo_latam=False,
+                      solo_inventario=False, texto=""):
+    """Aplica los filtros de la sección Foros y menciones."""
+    buscado = _plegar(texto.strip())
+    resultado = []
+    for m in menciones:
+        if fuente != "Todas" and m.get("fuente") != fuente:
+            continue
+        if solo_ransomware and not m.get("es_ransomware"):
+            continue
+        if solo_latam and not m.get("region_latam"):
+            continue
+        if solo_inventario and not m.get("activos_relacionados"):
+            continue
+        if buscado:
+            campos = " ".join(str(x) for x in [m.get("titulo"), m.get("resumen"), m.get("grupo"), m.get("victima"),
+                                               m.get("sector"), m.get("pais"), *(m.get("cves") or []),
+                                               *(m.get("tecnologias") or []), *(m.get("palabras_clave") or [])] if x)
+            if buscado not in _plegar(campos):
+                continue
+        resultado.append(m)
+    return resultado
+
+
+def pagina_menciones(contexto):
+    """Menciones de ataques en medios, comunidad y fuentes abiertas, cruzadas con KEV e inventario."""
+    encabezado("Foros y menciones",
+               "Monitoreo OSINT de fuentes abiertas: medios, comunidad (Reddit) y reclamos de ransomware.")
+    almacen = cargar_menciones()
+    if not almacen:
+        sin_datos("Todavía no hay menciones guardadas.",
+                  "Se generan con el boletín diario (python3 main.py). En modo simulación no se guardan.")
+        return
+    menciones = almacen["menciones"]
+
+    # Estado de cada fuente en la última ejecución
+    chips = []
+    for f in almacen.get("estado_fuentes") or []:
+        ok = f.get("estado") == "ok"
+        color = COLOR["verde"] if ok else COLOR["rojo"]
+        detalle = f"{f.get('menciones', 0)} menciones" if ok else f.get("mensaje", "")
+        chips.append(f'<span title="{esc(detalle)}">{pastilla(f"{f.get("nombre")} · {f.get("menciones") if ok else "no disponible"}", color)}</span>')
+    if chips:
+        mostrar_html('<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">' + " ".join(chips) + "</div>")
+        fallidas = [f for f in almacen["estado_fuentes"] if f.get("estado") != "ok"]
+        if fallidas:
+            with st.expander(f"⚠️ {len(fallidas)} fuente(s) no disponibles en la última ejecución"):
+                for f in fallidas:
+                    st.markdown(f"- **{f.get('nombre')}**: {f.get('mensaje')}")
+
+    columnas = st.columns(4, gap="medium")
+    with columnas[0]:
+        tarjeta("Menciones", len(menciones), f"últimos {almacen.get('dias_retencion', 14)} días", COLOR["cian"])
+    with columnas[1]:
+        tarjeta("Relacionadas con inventario", sum(1 for m in menciones if m.get("activos_relacionados")),
+                "mencionan tecnologías propias", COLOR["rojo"])
+    with columnas[2]:
+        tarjeta("Relacionadas con KEV", sum(1 for m in menciones if m.get("cves_kev")),
+                "citan CVE del catálogo CISA", COLOR["naranja"])
+    with columnas[3]:
+        tarjeta("Colombia / Latam", sum(1 for m in menciones if m.get("region_latam")),
+                f"{sum(1 for m in menciones if m.get('es_ransomware'))} sobre ransomware", COLOR["violeta"])
+    st.write("")
+
+    # Filtros
+    fila = st.columns([3, 2], gap="medium")
+    texto = fila[0].text_input("Buscar", placeholder="Título, grupo, víctima, CVE o tecnología")
+    fuentes = sorted({m.get("fuente") for m in menciones if m.get("fuente")}, key=str.lower)
+    fuente = fila[1].selectbox("Fuente", ["Todas", *fuentes])
+    fila = st.columns(3)
+    solo_ransomware = fila[0].toggle("Solo ransomware")
+    solo_latam = fila[1].toggle("Solo Colombia/Latam")
+    solo_inventario = fila[2].toggle("Solo relacionados con inventario")
+    filtradas = filtrar_menciones(menciones, fuente, solo_ransomware, solo_latam, solo_inventario, texto)
+    st.caption(f"{len(filtradas)} de {len(menciones)} menciones · actualizado "
+               f"{fecha_corta(almacen.get('actualizado'))} {str(almacen.get('actualizado', ''))[11:16]} UTC")
+    if not filtradas:
+        sin_datos("Ninguna mención coincide con los filtros.", "")
+        return
+
+    # Coincidencias resaltadas (palabras clave de config/palabras_clave.json)
+    destacadas = [m for m in filtradas if m.get("palabras_clave") or m.get("activos_relacionados") or m.get("cves_kev")]
+    if destacadas:
+        st.markdown(f"##### 🔎 Coincidencias con palabras clave, inventario o KEV ({len(destacadas)})")
+        bloques = []
+        for m in destacadas[:25]:
+            enlace = m.get("enlace") or ""
+            titulo = resaltar(m.get("titulo"), m.get("palabras_clave"))
+            if enlace.startswith(("https://", "http://")):
+                titulo = f'<a href="{esc(enlace)}" target="_blank" rel="noopener noreferrer" style="color:{COLOR["texto"]}">{titulo}</a>'
+            etiquetas = " ".join(pastilla(e, COLOR["rojo"] if "inventario" in e else COLOR["cian"] if "KEV" in e
+                                          else COLOR["amarillo"]) for e in m.get("etiquetas") or [])
+            extra = " · ".join(x for x in [m.get("grupo"), m.get("victima"), m.get("pais"), m.get("sector")] if x)
+            bloques.append(
+                f'<div class="ia-panel ia-mencion">'
+                f'<div class="ia-mencion-meta">{esc(fecha_corta(m.get("fecha")))} · {esc(m.get("fuente"))}'
+                f'{" · " + esc(extra) if extra else ""}</div>'
+                f'<div style="font-weight:600;margin:4px 0">{titulo}</div>'
+                f'<div class="ia-mencion-resumen">{resaltar(m.get("resumen"), m.get("palabras_clave"))}</div>'
+                f'<div style="margin-top:6px">{etiquetas}</div></div>')
+        mostrar_html("".join(bloques))
+
+    st.markdown("##### 📋 Todas las menciones filtradas")
+    st.dataframe([{
+        "Fecha": str(m.get("fecha", ""))[:16].replace("T", " "),
+        "Fuente": m.get("fuente", ""),
+        "Título": m.get("titulo", ""),
+        "Grupo": m.get("grupo", ""),
+        "Víctima": m.get("victima", ""),
+        "País": m.get("pais", ""),
+        "Sector": m.get("sector", ""),
+        "CVE": ", ".join(m.get("cves") or []),
+        "Tecnologías": ", ".join(m.get("tecnologias") or []),
+        "Etiquetas": ", ".join(m.get("etiquetas") or []),
+        "Activos": ", ".join(m.get("activos_relacionados") or []),
+        "Enlace": m.get("enlace", ""),
+    } for m in filtradas], hide_index=True,
+        column_config={"Enlace": st.column_config.LinkColumn("Enlace", display_text="Abrir")})
+    st.caption("ℹ️ Reddit y ransomware.live están **sin verificar**: ransomware.live recopila reclamos publicados "
+               "por los propios atacantes. Edite las palabras clave en config/palabras_clave.json.")
+
+
 def pagina_boletines(contexto):
     """Boletines diarios generados por modules/reporter.py."""
     encabezado("Boletines diarios", "Boletines en español generados en reports/ por el flujo diario.")
@@ -1057,6 +1222,7 @@ PAGINAS = {
     "Inventario tecnológico": pagina_inventario,
     "Análisis de riesgos": pagina_riesgos,
     "Ransomware": pagina_ransomware,
+    "Foros y menciones": pagina_menciones,
     "Boletines diarios": pagina_boletines,
     "Exportaciones": pagina_exportaciones,
 }

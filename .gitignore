@@ -4,3 +4,6 @@ __pycache__/
 
 # Datos del dashboard web: los genera `python3 -m modules.web` (y el workflow en cada despliegue)
 docs/data/
+
+# Registro de ejecución del monitoreo OSINT (se publica como artifact en Actions, no en el repo)
+logs/

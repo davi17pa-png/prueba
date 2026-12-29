@@ -1,0 +1,9 @@
+{
+  "_instrucciones": "Edite estas listas libremente. Las coincidencias se resaltan en 'Foros y menciones' del boletín, la web y Streamlit. No distingue mayúsculas ni tildes y busca palabras completas. 'sectores': escriba el sector de su organización en español y en inglés (ej. 'financiero', 'banking'), porque los medios y ransomware.live publican en inglés.",
+  "organizacion": ["Organizacion de ejemplo"],
+  "paises": ["Colombia", "colombiana", "colombiano", "Bogotá", "Medellín", "Cali"],
+  "sectores": [],
+  "fabricantes": ["Fortinet", "Microsoft", "VMware"],
+  "productos": ["FortiOS", "FortiGate", "Exchange Server", "vCenter Server", "Windows Server"],
+  "adicionales": []
+}

@@ -10,6 +10,8 @@ crea un índice (manifest.json) que la web lee para saber qué hay disponible:
     docs/data/inventario.json
     docs/data/reportes/datos_amenazas_AAAA-MM-DD.json
     docs/data/reportes/boletin_AAAA-MM-DD.md
+    docs/data/menciones.json          (monitoreo OSINT, de database/menciones.json)
+    docs/data/palabras_clave.json     (de config/palabras_clave.json)
 
 Uso:
     python3 -m modules.web                 # publica los últimos 30 reportes
@@ -29,6 +31,8 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 CARPETA_REPORTES = RAIZ / "reports"
 RUTA_INVENTARIO = RAIZ / "config" / "inventario.json"
+RUTA_MENCIONES = RAIZ / "database" / "menciones.json"
+RUTA_PALABRAS_CLAVE = RAIZ / "config" / "palabras_clave.json"
 CARPETA_DATOS_WEB = RAIZ / "docs" / "data"
 
 # Reportes que se publican como máximo (los más recientes)
@@ -83,6 +87,8 @@ def publicar(
     ruta_inventario=RUTA_INVENTARIO,
     destino=CARPETA_DATOS_WEB,
     max_reportes=MAX_REPORTES,
+    ruta_menciones=RUTA_MENCIONES,
+    ruta_palabras_clave=RUTA_PALABRAS_CLAVE,
 ):
     """
     Regenera docs/data/ con los últimos reportes y el inventario.
@@ -144,11 +150,30 @@ def publicar(
         })
 
     shutil.copy2(ruta_inventario, temporal / "inventario.json")
+
+    # Menciones OSINT y palabras clave (opcionales: la web indica si faltan)
+    menciones = None
+    if Path(ruta_menciones).exists():
+        try:
+            datos_menciones = _leer_json(ruta_menciones)
+            if isinstance(datos_menciones, dict) and isinstance(datos_menciones.get("menciones"), list):
+                shutil.copy2(ruta_menciones, temporal / "menciones.json")
+                menciones = "menciones.json"
+            else:
+                omitidos.append(f"{Path(ruta_menciones).name}: falta la lista 'menciones'")
+        except ErrorPublicacion as error:
+            omitidos.append(f"{Path(ruta_menciones).name}: {error}")
+    palabras_clave = None
+    if Path(ruta_palabras_clave).exists():
+        shutil.copy2(ruta_palabras_clave, temporal / "palabras_clave.json")
+        palabras_clave = "palabras_clave.json"
     manifiesto = {
         "version": 1,
         "publicado": datetime.now().isoformat(timespec="seconds"),
         "organizacion": inventario.get("organizacion", ""),
         "reportes": publicados,
+        "menciones": menciones,
+        "palabras_clave": palabras_clave,
         "omitidos": omitidos,
     }
     with open(temporal / "manifest.json", "w", encoding="utf-8") as archivo:
